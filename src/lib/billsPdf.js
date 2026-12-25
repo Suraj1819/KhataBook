@@ -1,50 +1,46 @@
-
 import { jsPDF } from "jspdf"
 import autoTable from "jspdf-autotable"
 import { formatDate } from "./utils"
 
-// =====================================================
-// KHAATAPRO - MONOCHROME BILLS STATEMENT PDF
-// =====================================================
+/* =========================================================
+   KHAATAPRO — MINIMAL BILLS STATEMENT
+========================================================= */
 
 const COLORS = {
-  ink: [0, 0, 0],
-  muted: [85, 85, 85],
-  soft: [245, 245, 245],
-  line: [190, 190, 190],
-  primary: [0, 0, 0],
+  ink: [25, 25, 25],
+  muted: [100, 100, 100],
+  line: [210, 210, 210],
+  strongLine: [150, 150, 150],
   white: [255, 255, 255],
-  paid: [0, 0, 0],
-  partial: [0, 0, 0],
-  unpaid: [0, 0, 0],
 }
 
-const MARGIN = 10
+const MARGIN = 12
+const FOOTER_SPACE = 20
+const PLATFORM_LOGO = "/Logo/hh.png"
 
-// =====================================================
-// HELPERS
-// =====================================================
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const clean = (value) =>
+  String(value ?? "").trim()
 
 const amount = (value) => {
-  const n = Number(value)
-  return Number.isFinite(n) ? n : 0
+  const number = Number(value)
+  return Number.isFinite(number) ? number : 0
 }
 
 const r2 = (value) =>
   Math.round((value + Number.EPSILON) * 100) / 100
 
-const clean = (value) => String(value ?? "").trim()
-
-const pick = (value, fallback) =>
-  value === undefined || value === null || value === ""
-    ? fallback
-    : amount(value)
-
 const money = (value) =>
-  `Rs. ${amount(value).toLocaleString("en-IN", {
+  amount(value).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  })}`
+  })
+
+const currency = (value) =>
+  `Rs. ${money(value)}`
 
 const safeFileName = (value) =>
   (clean(value) || "Bills_Statement")
@@ -59,17 +55,162 @@ function setText(
     color = COLORS.ink,
   } = {}
 ) {
-  doc.setFont("helvetica", bold ? "bold" : "normal")
+  doc.setFont(
+    "helvetica",
+    bold ? "bold" : "normal"
+  )
+
   doc.setFontSize(size)
   doc.setTextColor(...color)
 }
+
+function drawLine(
+  doc,
+  x1,
+  y,
+  x2,
+  strong = false
+) {
+  doc.setDrawColor(
+    ...(strong ? COLORS.strongLine : COLORS.line)
+  )
+
+  doc.setLineWidth(strong ? 0.25 : 0.15)
+
+  doc.line(x1, y, x2, y)
+}
+
+function fitText(doc, value, width) {
+  let text = clean(value)
+
+  if (doc.getTextWidth(text) <= width) {
+    return text
+  }
+
+  while (
+    text.length &&
+    doc.getTextWidth(text + "...") > width
+  ) {
+    text = text.slice(0, -1)
+  }
+
+  return text + "..."
+}
+
+function fitFont(doc, text, width, minimum = 6) {
+  while (
+    doc.getTextWidth(text) > width &&
+    doc.getFontSize() > minimum
+  ) {
+    doc.setFontSize(doc.getFontSize() - 0.5)
+  }
+}
+
+/* =========================================================
+   LOGO LOADING
+========================================================= */
+
+async function loadLogo(url) {
+  if (!url) return null
+
+  const controller = new AbortController()
+
+  const timeout = setTimeout(() => {
+    controller.abort()
+  }, 6000)
+
+  let bitmap
+
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+    })
+
+    if (!response.ok) return null
+
+    const blob = await response.blob()
+
+    bitmap = await createImageBitmap(blob)
+
+    const scale = Math.min(
+      1,
+      320 / Math.max(bitmap.width, bitmap.height)
+    )
+
+    const canvas = document.createElement("canvas")
+
+    canvas.width = Math.max(
+      1,
+      Math.round(bitmap.width * scale)
+    )
+
+    canvas.height = Math.max(
+      1,
+      Math.round(bitmap.height * scale)
+    )
+
+    const context = canvas.getContext("2d")
+
+    if (!context) return null
+
+    context.drawImage(
+      bitmap,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    )
+
+    return {
+      data: canvas.toDataURL("image/png"),
+      width: canvas.width,
+      height: canvas.height,
+    }
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeout)
+    bitmap?.close()
+  }
+}
+
+function drawLogo(doc, logo, x, y, size) {
+  if (!logo) return false
+
+  try {
+    const scale =
+      size / Math.max(logo.width, logo.height)
+
+    const width = logo.width * scale
+    const height = logo.height * scale
+
+    doc.addImage(
+      logo.data,
+      "PNG",
+      x + (size - width) / 2,
+      y + (size - height) / 2,
+      width,
+      height
+    )
+
+    return true
+  } catch {
+    return false
+  }
+}
+
+/* =========================================================
+   BILL CALCULATIONS
+========================================================= */
 
 function getCustomer(bill) {
   return bill?.customers || bill?.customer || {}
 }
 
 function getBillTotal(bill) {
-  return amount(bill?.grand_total ?? bill?.total)
+  return amount(
+    bill?.grand_total ?? bill?.total
+  )
 }
 
 function getBillAdvance(bill) {
@@ -85,6 +226,9 @@ function getBillDue(bill) {
   const advance = getBillAdvance(bill)
   const received = getBillReceived(bill)
 
+  const storedDue =
+    bill?.amount_due ?? bill?.due
+
   const fallback = Math.max(
     0,
     total - advance - received
@@ -92,38 +236,36 @@ function getBillDue(bill) {
 
   return Math.max(
     0,
-    pick(bill?.amount_due ?? bill?.due, fallback)
+    storedDue === null ||
+      storedDue === undefined ||
+      storedDue === ""
+      ? fallback
+      : amount(storedDue)
   )
 }
 
 function getBillCategory(bill) {
   const total = getBillTotal(bill)
-  const advance = getBillAdvance(bill)
-  const received = getBillReceived(bill)
+
+  const paid =
+    getBillAdvance(bill) +
+    getBillReceived(bill)
+
   const due = getBillDue(bill)
 
-  const paidAmount = advance + received
-
-  if (due <= 0 || (total > 0 && paidAmount >= total)) {
+  if (
+    due <= 0 ||
+    (total > 0 && paid >= total)
+  ) {
     return "paid"
   }
 
-  if (paidAmount <= 0) {
+  if (paid <= 0) {
     return "unpaid"
   }
 
   return "partial"
 }
-
-function getStatusLabel(category) {
-  if (category === "paid") return "PAID"
-  if (category === "partial") return "PARTIAL"
-  return "UNPAID"
-}
-
-// =====================================================
-// GROUP BILLS
-// =====================================================
 
 function groupBills(bills) {
   const groups = {
@@ -133,479 +275,112 @@ function groupBills(bills) {
   }
 
   bills.forEach((bill) => {
-    const category = getBillCategory(bill)
-    groups[category].push(bill)
+    groups[getBillCategory(bill)].push(bill)
   })
 
   return groups
 }
 
-// =====================================================
-// SECTION TABLE
-// =====================================================
+function calculateSummary(bills) {
+  const summary = {
+    totalBills: bills.length,
 
-function drawSection(
-  doc,
-  {
-    title,
-    bills,
-    startY,
-    margin,
-    contentWidth,
-    pageHeight,
-  }
-) {
-  let y = startY
+    paidCount: 0,
+    partialCount: 0,
+    unpaidCount: 0,
 
-  if (y + 28 > pageHeight - 18) {
-    doc.addPage()
-    y = 18
+    totalBilled: 0,
+    totalAdvance: 0,
+    totalReceived: 0,
+    totalDue: 0,
   }
 
-  // Black section heading
-  doc.setFillColor(...COLORS.primary)
+  bills.forEach((bill) => {
+    const category = getBillCategory(bill)
 
-  doc.roundedRect(
-    margin,
-    y,
-    contentWidth,
-    10,
-    1.5,
-    1.5,
-    "F"
-  )
-
-  setText(doc, {
-    size: 9,
-    bold: true,
-    color: COLORS.white,
-  })
-
-  doc.text(
-    `${title} (${bills.length})`,
-    margin + 4,
-    y + 6.5
-  )
-
-  y += 13
-
-  const body = bills.map((bill, index) => {
-    const customer = getCustomer(bill)
-
-    const total = getBillTotal(bill)
-    const advance = getBillAdvance(bill)
-    const received = getBillReceived(bill)
-    const due = getBillDue(bill)
-
-    const billDate = bill?.bill_date
-      ? formatDate(bill.bill_date)
-      : "-"
-
-    return [
-      String(index + 1),
-      clean(bill?.bill_number) || "-",
-      billDate,
-      clean(customer?.name) || "Walk-in Customer",
-      clean(customer?.mobile) || "-",
-      money(total),
-      money(advance),
-      money(received),
-      money(due),
-      getStatusLabel(getBillCategory(bill)),
-    ]
-  })
-
-  autoTable(doc, {
-    startY: y,
-
-    head: [[
-      "#",
-      "BILL NO.",
-      "BILL DATE",
-      "CUSTOMER",
-      "MOBILE",
-      "BILL TOTAL",
-      "ADVANCE",
-      "RECEIVED",
-      "BALANCE DUE",
-      "STATUS",
-    ]],
-
-    body: body.length
-      ? body
-      : [[
-          "-",
-          "-",
-          "-",
-          `No ${title.toLowerCase()} found`,
-          "-",
-          money(0),
-          money(0),
-          money(0),
-          money(0),
-          "-",
-        ]],
-
-    theme: "grid",
-
-    margin: {
-      left: margin,
-      right: margin,
-      top: 16,
-      bottom: 19,
-    },
-
-    styles: {
-      font: "helvetica",
-      fontSize: 7,
-      cellPadding: 2.4,
-      textColor: COLORS.ink,
-      lineColor: COLORS.line,
-      lineWidth: 0.15,
-      overflow: "linebreak",
-      valign: "middle",
-    },
-
-    headStyles: {
-      fillColor: COLORS.primary,
-      textColor: COLORS.white,
-      fontStyle: "bold",
-      fontSize: 6.7,
-      cellPadding: 2.8,
-    },
-
-    alternateRowStyles: {
-      fillColor: COLORS.soft,
-    },
-
-    columnStyles: {
-      0: { cellWidth: 8, halign: "center" },
-      1: { cellWidth: 23 },
-      2: { cellWidth: 23 },
-      3: { cellWidth: 42 },
-      4: { cellWidth: 25 },
-      5: { cellWidth: 27, halign: "right" },
-      6: { cellWidth: 23, halign: "right" },
-      7: { cellWidth: 23, halign: "right" },
-      8: {
-        cellWidth: 27,
-        halign: "right",
-        fontStyle: "bold",
-      },
-      9: {
-        cellWidth: "auto",
-        halign: "center",
-      },
-    },
-
-    didDrawPage: () => {
-      const page = doc.internal.getCurrentPageInfo().pageNumber
-
-      if (page > 1) {
-        setText(doc, {
-          size: 8,
-          bold: true,
-          color: COLORS.muted,
-        })
-
-        doc.text(
-          "KHAATAPRO - Bills Statement (Continued)",
-          margin,
-          10
-        )
-      }
-    },
-  })
-
-  return (doc.lastAutoTable?.finalY || y) + 9
-}
-
-// =====================================================
-// SUMMARY BOX
-// =====================================================
-
-function drawSummary(
-  doc,
-  bills,
-  startY,
-  pageWidth,
-  pageHeight
-) {
-  const margin = MARGIN
-
-  const totalBilled = r2(
-    bills.reduce(
-      (sum, bill) => sum + getBillTotal(bill),
-      0
-    )
-  )
-
-  const totalAdvance = r2(
-    bills.reduce(
-      (sum, bill) => sum + getBillAdvance(bill),
-      0
-    )
-  )
-
-  const totalReceived = r2(
-    bills.reduce(
-      (sum, bill) => sum + getBillReceived(bill),
-      0
-    )
-  )
-
-  const totalDue = r2(
-    bills.reduce(
-      (sum, bill) => sum + getBillDue(bill),
-      0
-    )
-  )
-
-  const paidCount = bills.filter(
-    (bill) => getBillCategory(bill) === "paid"
-  ).length
-
-  const partialCount = bills.filter(
-    (bill) => getBillCategory(bill) === "partial"
-  ).length
-
-  const unpaidCount = bills.filter(
-    (bill) => getBillCategory(bill) === "unpaid"
-  ).length
-
-  const summaryRows = [
-    { label: "Total Bills", value: String(bills.length) },
-    { label: "Paid Bills", value: String(paidCount) },
-    { label: "Partially Paid Bills", value: String(partialCount) },
-    { label: "Unpaid Bills", value: String(unpaidCount) },
-    { label: "Total Billed", value: money(totalBilled) },
-    { label: "Advance Adjusted", value: money(totalAdvance) },
-    { label: "Payments Received", value: money(totalReceived) },
-    {
-      label: "Grand Total",
-      value: money(totalBilled),
-      type: "grand",
-    },
-    {
-      label: "Outstanding Balance",
-      value: money(totalDue),
-      type: "due",
-    },
-  ]
-
-  const rowHeight = (row) => {
-    if (row.type === "grand") return 10
-    if (row.type === "due") return 9
-    return 6
-  }
-
-  const boxHeight =
-    summaryRows.reduce(
-      (sum, row) => sum + rowHeight(row),
-      0
-    ) + 5
-
-  let y = startY
-
-  if (y + boxHeight > pageHeight - 19) {
-    doc.addPage()
-    y = 18
-  }
-
-  const boxWidth = 91
-  const boxX = pageWidth - margin - boxWidth
-
-  doc.setDrawColor(...COLORS.line)
-  doc.setLineWidth(0.3)
-
-  doc.roundedRect(
-    boxX,
-    y,
-    boxWidth,
-    boxHeight,
-    1.5,
-    1.5,
-    "S"
-  )
-
-  let sy = y + 2
-
-  summaryRows.forEach((row) => {
-    const h = rowHeight(row)
-    const mid = sy + h / 2 + 1.1
-
-    if (row.type === "grand") {
-      doc.setFillColor(...COLORS.primary)
-
-      doc.rect(
-        boxX + 1.5,
-        sy,
-        boxWidth - 3,
-        h - 1,
-        "F"
-      )
-
-      setText(doc, {
-        size: 9,
-        bold: true,
-        color: COLORS.white,
-      })
-    } else if (row.type === "due") {
-      doc.setFillColor(...COLORS.soft)
-
-      doc.rect(
-        boxX + 1.5,
-        sy,
-        boxWidth - 3,
-        h - 1,
-        "F"
-      )
-
-      setText(doc, {
-        size: 8.5,
-        bold: true,
-        color: COLORS.ink,
-      })
-    } else {
-      setText(doc, { size: 7.7 })
+    if (category === "paid") {
+      summary.paidCount++
     }
 
-    doc.text(row.label, boxX + 5, mid)
+    if (category === "partial") {
+      summary.partialCount++
+    }
 
-    doc.text(
-      row.value,
-      boxX + boxWidth - 5,
-      mid,
-      { align: "right" }
-    )
+    if (category === "unpaid") {
+      summary.unpaidCount++
+    }
 
-    sy += h
+    summary.totalBilled += getBillTotal(bill)
+    summary.totalAdvance += getBillAdvance(bill)
+    summary.totalReceived += getBillReceived(bill)
+    summary.totalDue += getBillDue(bill)
   })
 
-  // Left-side overview
-  let ly = y + 4
+  summary.totalBilled = r2(summary.totalBilled)
+  summary.totalAdvance = r2(summary.totalAdvance)
+  summary.totalReceived = r2(summary.totalReceived)
+  summary.totalDue = r2(summary.totalDue)
 
-  setText(doc, {
-    size: 8,
-    bold: true,
-    color: COLORS.muted,
-  })
-
-  doc.text(
-    "BILL PAYMENT OVERVIEW",
-    margin,
-    ly
-  )
-
-  ly += 7
-
-  setText(doc, {
-    size: 8,
-    color: COLORS.ink,
-  })
-
-  doc.text(
-    `Total bills: ${bills.length}`,
-    margin,
-    ly
-  )
-
-  ly += 6
-
-  doc.text(
-    `Total advance adjusted: ${money(totalAdvance)}`,
-    margin,
-    ly
-  )
-
-  ly += 6
-
-  doc.text(
-    `Total payments received: ${money(totalReceived)}`,
-    margin,
-    ly
-  )
-
-  ly += 6
-
-  doc.text(
-    `Total outstanding: ${money(totalDue)}`,
-    margin,
-    ly
-  )
-
-  return {
-    endY: Math.max(y + boxHeight, ly + 3),
-    totalBilled,
-    totalAdvance,
-    totalReceived,
-    totalDue,
-  }
+  return summary
 }
 
-// =====================================================
-// MAIN PDF GENERATOR
-// =====================================================
+/* =========================================================
+   MINIMAL BUSINESS HEADER
 
-export function generateBillsStatementPDF(
-  rows = [],
-  shop = {},
-  periodLabel = "All time"
+   No boxes.
+   No background cards.
+   Original shop logo.
+========================================================= */
+
+function drawHeader(
+  doc,
+  {
+    shop,
+    shopLogo,
+    shopName,
+    periodLabel,
+    pageWidth,
+    contentWidth,
+  }
 ) {
-  const doc = new jsPDF({
-    orientation: "landscape",
-    unit: "mm",
-    format: "a4",
-  })
-
-  const pageWidth = doc.internal.pageSize.getWidth()
-  const pageHeight = doc.internal.pageSize.getHeight()
-
   const margin = MARGIN
-  const contentWidth = pageWidth - margin * 2
 
-  const bills = Array.isArray(rows) ? rows : []
-  const shopName = clean(shop?.name) || "Shop"
+  const logoSize = 22
 
-  const groups = groupBills(bills)
+  const hasLogo = drawLogo(
+    doc,
+    shopLogo,
+    margin,
+    11,
+    logoSize
+  )
 
-  // ---------------------------------------------------
-  // HEADER
-  // ---------------------------------------------------
+  const identityX =
+    margin + (hasLogo ? logoSize + 5 : 0)
+
+  const identityWidth =
+    contentWidth -
+    (identityX - margin) -
+    95
+
+  /* Shop name */
 
   setText(doc, {
     size: 17,
     bold: true,
   })
 
-  doc.text("BILLS STATEMENT", margin, 17)
-
-  setText(doc, {
-    size: 8,
-    color: COLORS.muted,
-  })
+  fitFont(doc, shopName, identityWidth, 10)
 
   doc.text(
-    `Period: ${clean(periodLabel) || "All time"}`,
-    margin,
-    24
+    fitText(doc, shopName, identityWidth),
+    identityX,
+    17
   )
 
-  doc.text(
-    `Generated: ${formatDate(new Date())}`,
-    pageWidth - margin,
-    17,
-    { align: "right" }
-  )
+  /* Address */
 
-  setText(doc, {
-    size: 10,
-    bold: true,
-  })
-
-  doc.text(shopName, margin, 33)
-
-  const shopAddress = [
+  const address = [
     shop?.address,
     shop?.city,
     shop?.state,
@@ -615,185 +390,1091 @@ export function generateBillsStatementPDF(
     .filter(Boolean)
     .join(", ")
 
-  if (shopAddress) {
-    setText(doc, {
-      size: 7.5,
-      color: COLORS.muted,
-    })
+  let identityY = 23
+
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
+
+  if (address) {
+    const lines = doc.splitTextToSize(
+      address,
+      identityWidth
+    )
 
     doc.text(
-      doc.splitTextToSize(
-        shopAddress,
-        contentWidth / 2
-      ),
-      margin,
-      38
+      lines,
+      identityX,
+      identityY
     )
+
+    identityY += lines.length * 3.5 + 1
   }
 
-  doc.setDrawColor(...COLORS.line)
-  doc.setLineWidth(0.35)
+  /* Contact details */
 
-  doc.line(
-    margin,
-    44,
+  const details = [
+    shop?.mobile || shop?.phone
+      ? `Mobile: ${shop.mobile || shop.phone}`
+      : "",
+
+    shop?.gstin
+      ? `GSTIN: ${shop.gstin}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("  |  ")
+
+  if (details) {
+    const lines = doc.splitTextToSize(
+      details,
+      identityWidth
+    )
+
+    doc.text(
+      lines,
+      identityX,
+      identityY
+    )
+
+    identityY += lines.length * 3.5
+  }
+
+  /* Statement information */
+
+  setText(doc, {
+    size: 17,
+    bold: true,
+  })
+
+  doc.text(
+    "Bills Statement",
     pageWidth - margin,
-    44
+    17,
+    { align: "right" }
   )
 
-  // ---------------------------------------------------
-  // QUICK SUMMARY CARDS
-  // ---------------------------------------------------
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
 
-  const countY = 48
-  const cardGap = 4
-  const cardWidth =
-    (contentWidth - cardGap * 2) / 3
-  const cardHeight = 15
+  const periodLines = doc.splitTextToSize(
+    `Period: ${clean(periodLabel) || "All time"}`,
+    85
+  )
 
-  const cards = [
+  doc.text(
+    periodLines,
+    pageWidth - margin,
+    24,
+    { align: "right" }
+  )
+
+  const generatedY =
+    24 + periodLines.length * 3.5 + 2
+
+  doc.text(
+    `Generated: ${formatDate(new Date())}`,
+    pageWidth - margin,
+    generatedY,
+    { align: "right" }
+  )
+
+  const dividerY = Math.max(
+    39,
+    identityY + 4,
+    generatedY + 5
+  )
+
+  drawLine(
+    doc,
+    margin,
+    dividerY,
+    pageWidth - margin,
+    true
+  )
+
+  return dividerY + 7
+}
+
+/* =========================================================
+   FINANCIAL OVERVIEW
+
+   Simple text layout with no cards.
+========================================================= */
+
+function drawFinancialOverview(
+  doc,
+  {
+    summary,
+    startY,
+    contentWidth,
+  }
+) {
+  const margin = MARGIN
+
+  const metrics = [
     {
-      title: "PAID BILLS",
-      count: groups.paid.length,
+      label: "Total billed",
+      value: summary.totalBilled,
     },
     {
-      title: "PARTIALLY PAID",
-      count: groups.partial.length,
+      label: "Advance adjusted",
+      value: summary.totalAdvance,
     },
     {
-      title: "UNPAID BILLS",
-      count: groups.unpaid.length,
+      label: "Payments received",
+      value: summary.totalReceived,
+    },
+    {
+      label: "Outstanding balance",
+      value: summary.totalDue,
     },
   ]
 
-  cards.forEach((card, index) => {
-    const x =
-      margin + index * (cardWidth + cardGap)
+  const width = contentWidth / metrics.length
 
-    doc.setFillColor(...COLORS.soft)
-    doc.setDrawColor(...COLORS.line)
+  metrics.forEach((metric, index) => {
+    const x = margin + index * width
 
-    doc.roundedRect(
+    setText(doc, {
+      size: 8,
+      color: COLORS.muted,
+    })
+
+    doc.text(
+      metric.label,
       x,
-      countY,
-      cardWidth,
-      cardHeight,
-      1.5,
-      1.5,
-      "FD"
+      startY
     )
 
     setText(doc, {
-      size: 7,
+      size: 13,
       bold: true,
-      color: COLORS.ink,
     })
 
+    const value = currency(metric.value)
+
+    fitFont(doc, value, width - 6)
+
     doc.text(
-      card.title,
-      x + 4,
-      countY + 5
+      value,
+      x,
+      startY + 7
+    )
+  })
+
+  const statusY = startY + 16
+
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    [
+      `Total bills: ${summary.totalBills}`,
+      `Paid: ${summary.paidCount}`,
+      `Partial: ${summary.partialCount}`,
+      `Unpaid: ${summary.unpaidCount}`,
+    ].join("     |     "),
+    margin,
+    statusY
+  )
+
+  drawLine(
+    doc,
+    margin,
+    statusY + 5,
+    margin + contentWidth
+  )
+
+  return statusY + 12
+}
+
+/* =========================================================
+   TABLE COLUMN WIDTHS
+========================================================= */
+
+function getColumnWidths(contentWidth) {
+  const widths = [
+    8,  // Serial number
+    23, // Bill number
+    22, // Bill date
+    42, // Customer
+    25, // Mobile
+    29, // Total
+    25, // Advance
+    25, // Received
+    29, // Due
+  ]
+
+  const usedWidth = widths.reduce(
+    (sum, width) => sum + width,
+    0
+  )
+
+  return [
+    ...widths,
+    contentWidth - usedWidth,
+  ]
+}
+
+/* =========================================================
+   MINIMAL SECTION TABLE
+
+   White background.
+   Horizontal lines only.
+   No vertical borders.
+========================================================= */
+
+function drawSection(
+  doc,
+  {
+    title,
+    bills,
+    startY,
+    contentWidth,
+    pageHeight,
+  }
+) {
+  const margin = MARGIN
+
+  let y = startY
+
+  const bottomLimit =
+    pageHeight - FOOTER_SPACE
+
+  if (y + 25 > bottomLimit) {
+    doc.addPage()
+    y = 20
+  }
+
+  /* Section title */
+
+  setText(doc, {
+    size: 10,
+    bold: true,
+  })
+
+  doc.text(
+    title,
+    margin,
+    y
+  )
+
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    `${bills.length} ${
+      bills.length === 1 ? "bill" : "bills"
+    }`,
+    margin + contentWidth,
+    y,
+    { align: "right" }
+  )
+
+  y += 4
+
+  /* Empty section */
+
+  if (!bills.length) {
+    drawLine(
+      doc,
+      margin,
+      y,
+      margin + contentWidth
     )
 
     setText(doc, {
-      size: 12,
-      bold: true,
+      size: 8,
+      color: COLORS.muted,
     })
 
     doc.text(
-      String(card.count),
-      x + cardWidth - 4,
-      countY + 10.5,
+      "No bills available for this category.",
+      margin,
+      y + 6
+    )
+
+    return y + 15
+  }
+
+  /* Table data */
+
+  const body = bills.map((bill, index) => {
+    const customer = getCustomer(bill)
+
+    const category = getBillCategory(bill)
+
+    return [
+      String(index + 1),
+
+      clean(bill?.bill_number) || "-",
+
+      bill?.bill_date
+        ? formatDate(bill.bill_date)
+        : "-",
+
+      clean(customer?.name) ||
+        "Walk-in Customer",
+
+      clean(customer?.mobile) || "-",
+
+      money(getBillTotal(bill)),
+
+      money(getBillAdvance(bill)),
+
+      money(getBillReceived(bill)),
+
+      money(getBillDue(bill)),
+
+      category === "partial"
+        ? "Partial"
+        : category === "paid"
+          ? "Paid"
+          : "Unpaid",
+    ]
+  })
+
+  const widths =
+    getColumnWidths(contentWidth)
+
+  const columnStyles = {}
+
+  widths.forEach((width, index) => {
+    columnStyles[index] = {
+      cellWidth: width,
+
+      halign:
+        index >= 5 && index <= 8
+          ? "right"
+          : index === 0 || index === 9
+            ? "center"
+            : "left",
+    }
+  })
+
+  columnStyles[1].fontStyle = "bold"
+  columnStyles[8].fontStyle = "bold"
+
+  /* AutoTable */
+
+  autoTable(doc, {
+    startY: y,
+
+    head: [
+      [
+        "#",
+        "Bill no.",
+        "Bill date",
+        "Customer",
+        "Mobile",
+        "Total (Rs.)",
+        "Advance",
+        "Received",
+        "Balance due",
+        "Status",
+      ],
+    ],
+
+    body,
+
+    theme: "plain",
+
+    showHead: "everyPage",
+
+    rowPageBreak: "avoid",
+
+    tableWidth: contentWidth,
+
+    margin: {
+      left: margin,
+      right: margin,
+      top: 20,
+      bottom: FOOTER_SPACE,
+    },
+
+    styles: {
+      font: "helvetica",
+      fontSize: 7.8,
+
+      textColor: COLORS.ink,
+      fillColor: COLORS.white,
+
+      lineWidth: 0,
+
+      cellPadding: {
+        top: 2.2,
+        bottom: 2.2,
+        left: 1.5,
+        right: 1.5,
+      },
+
+      valign: "middle",
+      overflow: "linebreak",
+    },
+
+    headStyles: {
+      fillColor: COLORS.white,
+      textColor: COLORS.muted,
+
+      fontStyle: "bold",
+      fontSize: 7.2,
+
+      lineWidth: 0,
+
+      cellPadding: {
+        top: 2.5,
+        bottom: 2.5,
+        left: 1.5,
+        right: 1.5,
+      },
+    },
+
+    bodyStyles: {
+      fillColor: COLORS.white,
+    },
+
+    columnStyles,
+
+    /* Align financial column headings */
+
+    didParseCell: (data) => {
+      if (data.section === "head") {
+        const index = data.column.index
+
+        if (index >= 5 && index <= 8) {
+          data.cell.styles.halign = "right"
+        }
+
+        if (index === 0 || index === 9) {
+          data.cell.styles.halign = "center"
+        }
+      }
+    },
+
+    /* Draw horizontal separators only */
+
+    didDrawCell: (data) => {
+      if (
+        data.section !== "head" &&
+        data.section !== "body"
+      ) {
+        return
+      }
+
+      const cell = data.cell
+
+      const isHeader =
+        data.section === "head"
+
+      doc.setDrawColor(
+        ...(isHeader
+          ? COLORS.strongLine
+          : COLORS.line)
+      )
+
+      doc.setLineWidth(
+        isHeader ? 0.25 : 0.1
+      )
+
+      doc.line(
+        cell.x,
+        cell.y + cell.height,
+        cell.x + cell.width,
+        cell.y + cell.height
+      )
+    },
+  })
+
+  /* Section subtotal */
+
+  const sectionSummary =
+    calculateSummary(bills)
+
+  let totalY =
+    (doc.lastAutoTable?.finalY || y) + 5
+
+  if (totalY + 7 > bottomLimit) {
+    doc.addPage()
+    totalY = 23
+  }
+
+  setText(doc, {
+    size: 8,
+    bold: true,
+  })
+
+  doc.text(
+    "Section total",
+    margin,
+    totalY
+  )
+
+  const totals = [
+    sectionSummary.totalBilled,
+    sectionSummary.totalAdvance,
+    sectionSummary.totalReceived,
+    sectionSummary.totalDue,
+  ]
+
+  totals.forEach((value, index) => {
+    const columnIndex = index + 5
+
+    const rightX =
+      margin +
+      widths
+        .slice(0, columnIndex + 1)
+        .reduce((sum, width) => sum + width, 0) -
+      1.5
+
+    const formatted = money(value)
+
+    setText(doc, {
+      size: 8,
+      bold: true,
+    })
+
+    fitFont(
+      doc,
+      formatted,
+      widths[columnIndex] - 3
+    )
+
+    doc.text(
+      formatted,
+      rightX,
+      totalY,
       { align: "right" }
     )
   })
 
-  // ---------------------------------------------------
-  // SEPARATE BILL TABLES
-  // ---------------------------------------------------
-
-  let y = 68
-
-  y = drawSection(doc, {
-    title: "PAID BILLS",
-    bills: groups.paid,
-    startY: y,
-    margin,
-    contentWidth,
-    pageHeight,
-  })
-
-  y = drawSection(doc, {
-    title: "PARTIALLY PAID BILLS",
-    bills: groups.partial,
-    startY: y,
-    margin,
-    contentWidth,
-    pageHeight,
-  })
-
-  y = drawSection(doc, {
-    title: "UNPAID BILLS",
-    bills: groups.unpaid,
-    startY: y,
-    margin,
-    contentWidth,
-    pageHeight,
-  })
-
-  // ---------------------------------------------------
-  // FINAL SUMMARY
-  // ---------------------------------------------------
-
-  drawSummary(
+  drawLine(
     doc,
-    bills,
-    y + 2,
-    pageWidth,
-    pageHeight
+    margin,
+    totalY + 4,
+    margin + contentWidth,
+    true
   )
 
-  // ---------------------------------------------------
-  // FOOTER AND PAGE NUMBERS
-  // ---------------------------------------------------
+  return totalY + 13
+}
 
-  const pageCount = doc.getNumberOfPages()
+/* =========================================================
+   FINAL STATEMENT SUMMARY
 
-  for (let page = 1; page <= pageCount; page += 1) {
-    doc.setPage(page)
+   No summary box.
+   No graphs.
+   Only typography and separator lines.
+========================================================= */
 
-    doc.setDrawColor(...COLORS.line)
-    doc.setLineWidth(0.25)
+function drawSummary(
+  doc,
+  {
+    summary,
+    startY,
+    pageWidth,
+    pageHeight,
+  }
+) {
+  const margin = MARGIN
 
-    doc.line(
-      margin,
-      pageHeight - 13,
-      pageWidth - margin,
-      pageHeight - 13
+  const requiredHeight = 53
+
+  let y = startY
+
+  if (
+    y + requiredHeight >
+    pageHeight - FOOTER_SPACE
+  ) {
+    doc.addPage()
+    y = 20
+  }
+
+  drawLine(
+    doc,
+    margin,
+    y,
+    pageWidth - margin,
+    true
+  )
+
+  y += 8
+
+  /* Left overview */
+
+  setText(doc, {
+    size: 11,
+    bold: true,
+  })
+
+  doc.text(
+    "Statement summary",
+    margin,
+    y
+  )
+
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    `Total bills: ${summary.totalBills}`,
+    margin,
+    y + 8
+  )
+
+  doc.text(
+    `Paid bills: ${summary.paidCount}`,
+    margin,
+    y + 14
+  )
+
+  doc.text(
+    `Partially paid bills: ${summary.partialCount}`,
+    margin,
+    y + 20
+  )
+
+  doc.text(
+    `Unpaid bills: ${summary.unpaidCount}`,
+    margin,
+    y + 26
+  )
+
+  /* Right financial totals */
+
+  const summaryWidth = 105
+
+  const leftX =
+    pageWidth - margin - summaryWidth
+
+  const rightX =
+    pageWidth - margin
+
+  const rows = [
+    {
+      label: "Total billed",
+      value: summary.totalBilled,
+    },
+    {
+      label: "Advance adjusted",
+      value: summary.totalAdvance,
+    },
+    {
+      label: "Payments received",
+      value: summary.totalReceived,
+    },
+  ]
+
+  let rowY = y
+
+  rows.forEach((row) => {
+    setText(doc, {
+      size: 9,
+      color: COLORS.muted,
+    })
+
+    doc.text(
+      row.label,
+      leftX,
+      rowY
     )
+
+    setText(doc, {
+      size: 9,
+      bold: true,
+    })
+
+    const value = currency(row.value)
+
+    fitFont(doc, value, 47)
+
+    doc.text(
+      value,
+      rightX,
+      rowY,
+      { align: "right" }
+    )
+
+    rowY += 8
+  })
+
+  /* Outstanding balance */
+
+  drawLine(
+    doc,
+    leftX,
+    rowY - 3,
+    rightX,
+    true
+  )
+
+  rowY += 5
+
+  setText(doc, {
+    size: 10,
+    bold: true,
+  })
+
+  doc.text(
+    "Outstanding balance",
+    leftX,
+    rowY
+  )
+
+  setText(doc, {
+    size: 13,
+    bold: true,
+  })
+
+  const outstanding =
+    currency(summary.totalDue)
+
+  fitFont(doc, outstanding, 47)
+
+  doc.text(
+    outstanding,
+    rightX,
+    rowY,
+    { align: "right" }
+  )
+
+  drawLine(
+    doc,
+    leftX,
+    rowY + 5,
+    rightX,
+    true
+  )
+}
+
+/* =========================================================
+   CONTINUATION HEADER
+========================================================= */
+
+function drawContinuationHeader(
+  doc,
+  {
+    shopName,
+    shopLogo,
+    pageWidth,
+  }
+) {
+  const margin = MARGIN
+
+  const hasLogo = drawLogo(
+    doc,
+    shopLogo,
+    margin,
+    5,
+    8
+  )
+
+  setText(doc, {
+    size: 9,
+    bold: true,
+  })
+
+  doc.text(
+    fitText(doc, shopName, 135),
+    margin + (hasLogo ? 11 : 0),
+    10
+  )
+
+  setText(doc, {
+    size: 8,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    "Bills Statement - Continued",
+    pageWidth - margin,
+    10,
+    { align: "right" }
+  )
+
+  drawLine(
+    doc,
+    margin,
+    15,
+    pageWidth - margin
+  )
+}
+
+/* =========================================================
+   MINIMAL FOOTER
+
+   Shop name on left.
+   KhaataPro branding in center.
+   Page number on right.
+========================================================= */
+
+function drawFooter(
+  doc,
+  {
+    shopName,
+    platformLogo,
+    showPlatformBranding,
+    pageWidth,
+    pageHeight,
+    page,
+    pageCount,
+  }
+) {
+  const margin = MARGIN
+
+  const lineY = pageHeight - 14
+  const textY = pageHeight - 7
+
+  drawLine(
+    doc,
+    margin,
+    lineY,
+    pageWidth - margin
+  )
+
+  /* Shop name */
+
+  setText(doc, {
+    size: 7,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    fitText(doc, shopName, 85),
+    margin,
+    textY
+  )
+
+  /* Free plan branding */
+
+  if (showPlatformBranding) {
+    const brandText = "Powered by KhaataPro"
+
+    const logoSize = 6
+    const gap = 2
 
     setText(doc, {
       size: 7,
       color: COLORS.muted,
     })
 
-    doc.text(
-      `${shopName} | KHAATAPRO Bills Statement`,
-      margin,
-      pageHeight - 8
-    )
+    const textWidth =
+      doc.getTextWidth(brandText)
+
+    const totalWidth =
+      textWidth +
+      (platformLogo ? logoSize + gap : 0)
+
+    const startX =
+      pageWidth / 2 - totalWidth / 2
+
+    let textX = startX
+
+    if (platformLogo) {
+      const drawn = drawLogo(
+        doc,
+        platformLogo,
+        startX,
+        textY - 4.3,
+        logoSize
+      )
+
+      if (drawn) {
+        textX += logoSize + gap
+      }
+    }
 
     doc.text(
-      `Page ${page} of ${pageCount}`,
-      pageWidth - margin,
-      pageHeight - 8,
-      { align: "right" }
+      brandText,
+      textX,
+      textY
     )
   }
 
-  // ---------------------------------------------------
-  // DOWNLOAD PDF
-  // ---------------------------------------------------
+  /* Page number */
+
+  setText(doc, {
+    size: 7,
+    color: COLORS.muted,
+  })
+
+  doc.text(
+    `Page ${page} of ${pageCount}`,
+    pageWidth - margin,
+    textY,
+    { align: "right" }
+  )
+}
+
+/* =========================================================
+   MAIN PDF GENERATOR
+========================================================= */
+
+export async function generateBillsStatementPDF(
+  rows = [],
+  shop = {},
+  periodLabel = "All time",
+  options = {}
+) {
+  /* Free / Paid branding configuration */
+
+  const {
+    showPlatformBranding = true,
+  } = options || {}
+
+  /* Initialize PDF */
+
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  })
+
+  const pageWidth =
+    doc.internal.pageSize.getWidth()
+
+  const pageHeight =
+    doc.internal.pageSize.getHeight()
+
+  const contentWidth =
+    pageWidth - MARGIN * 2
+
+  const bills = Array.isArray(rows)
+    ? rows.filter(Boolean)
+    : []
+
+  const shopName =
+    clean(shop?.name) || "Shop"
+
+  /* Document metadata */
+
+  doc.setProperties({
+    title: `${shopName} - Bills Statement`,
+    subject: "Bills and payment statement",
+    author: shopName,
+
+    creator: showPlatformBranding
+      ? "KhaataPro"
+      : shopName,
+  })
+
+  /* Load shop and platform logos */
+
+  const [shopLogo, platformLogo] =
+    await Promise.all([
+      loadLogo(shop?.logo_url),
+
+      showPlatformBranding
+        ? loadLogo(PLATFORM_LOGO)
+        : Promise.resolve(null),
+    ])
+
+  /* Calculate statement */
+
+  const groups = groupBills(bills)
+
+  const summary = calculateSummary(bills)
+
+  /* Business header */
+
+  let y = drawHeader(doc, {
+    shop,
+    shopLogo,
+    shopName,
+    periodLabel,
+    pageWidth,
+    contentWidth,
+  })
+
+  /* Financial overview */
+
+  y = drawFinancialOverview(doc, {
+    summary,
+    startY: y,
+    contentWidth,
+  })
+
+  /* Paid bills */
+
+  y = drawSection(doc, {
+    title: "Paid bills",
+    bills: groups.paid,
+    startY: y,
+    contentWidth,
+    pageHeight,
+  })
+
+  /* Partially paid bills */
+
+  y = drawSection(doc, {
+    title: "Partially paid bills",
+    bills: groups.partial,
+    startY: y,
+    contentWidth,
+    pageHeight,
+  })
+
+  /* Unpaid bills */
+
+  y = drawSection(doc, {
+    title: "Unpaid bills",
+    bills: groups.unpaid,
+    startY: y,
+    contentWidth,
+    pageHeight,
+  })
+
+  /* Final summary */
+
+  drawSummary(doc, {
+    summary,
+    startY: y,
+    pageWidth,
+    pageHeight,
+  })
+
+  /* Page headers and footers */
+
+  const pageCount =
+    doc.getNumberOfPages()
+
+  for (
+    let page = 1;
+    page <= pageCount;
+    page++
+  ) {
+    doc.setPage(page)
+
+    if (page > 1) {
+      drawContinuationHeader(doc, {
+        shopName,
+        shopLogo,
+        pageWidth,
+      })
+    }
+
+    drawFooter(doc, {
+      shopName,
+      platformLogo,
+      showPlatformBranding,
+      pageWidth,
+      pageHeight,
+      page,
+      pageCount,
+    })
+  }
+
+  /* Download */
 
   doc.save(
     `${safeFileName(shopName)}_Bills_Statement.pdf`

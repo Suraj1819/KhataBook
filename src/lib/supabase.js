@@ -1,15 +1,48 @@
 import { createClient } from "@supabase/supabase-js"
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+/* =========================================================
+   ENVIRONMENT CONFIGURATION
+========================================================= */
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim()
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+
+/* =========================================================
+   ENVIRONMENT VALIDATION
+========================================================= */
 
 if (!supabaseUrl || !supabaseAnonKey) {
-  console.warn(
-    "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY. Create a .env file with your Supabase credentials."
+  throw new Error(
+    "Missing Supabase configuration. Please check VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file."
   )
 }
 
+/* =========================================================
+   SUPABASE CLIENT
+========================================================= */
+
 export const supabase = createClient(
-  supabaseUrl || "https://placeholder.supabase.co",
-  supabaseAnonKey || "placeholder-key"
+  supabaseUrl,
+  supabaseAnonKey,
+  {
+    auth: {
+      // Restore login after browser refresh or reopen.
+      persistSession: true,
+
+      // Automatically refresh expired access tokens.
+      autoRefreshToken: true,
+
+      // Handle authentication callback URLs.
+      detectSessionInUrl: true,
+
+      // Secure authentication exchange.
+      flowType: "pkce",
+    },
+
+    realtime: {
+      params: {
+        eventsPerSecond: 5,
+      },
+    },
+  }
 )

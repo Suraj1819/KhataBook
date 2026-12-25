@@ -182,13 +182,13 @@ function useOnlineStatus() {
 
 // ─── Shared button styles ───
 const ACTION_BUTTON =
-  "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl border border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+  "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#e2e5df] bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-none transition-all hover:border-[#a4bc79] hover:bg-[#f0f3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#363d38] dark:bg-[#222624] dark:text-slate-200 dark:hover:border-[#465048] dark:hover:bg-[#303632]"
 
 const ICON_BUTTON =
-  "relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-violet-200 bg-white/90 text-slate-600 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:bg-slate-800"
+  "relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e2e5df] bg-white/90 text-slate-600 shadow-none transition-all hover:border-[#a4bc79] hover:bg-[#f0f3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-[#363d38] dark:bg-[#222624] dark:text-slate-300 dark:hover:border-[#465048] dark:hover:bg-[#303632]"
 
 const MENU_ITEM =
-  "flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-violet-50 focus-visible:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+  "flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-full px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-[#f0f3eb] focus-visible:bg-[#f0f3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:text-slate-200 dark:hover:bg-[#303632] dark:focus-visible:bg-[#303632]"
 
 /* ==================================================
    ✅ HEADER EXPORT — THIS IS THE FIX
@@ -217,6 +217,8 @@ export function Header({ onMenuClick }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const [notificationLoading, setNotificationLoading] = useState(false)
   const [notificationActionLoading, setNotificationActionLoading] = useState(false)
+  const [confirmClear, setConfirmClear] = useState(false)
+  const [notificationError, setNotificationError] = useState("")
 
   const shopRef = useRef(null)
   const userRef = useRef(null)
@@ -229,7 +231,7 @@ export function Header({ onMenuClick }) {
 
   // Close menus on outside click or Escape (calculator stays open on outside click)
   useEffect(() => {
-    if (!shopOpen && !userOpen && !notificationOpen) return
+    if (!shopOpen && !userOpen && !notificationOpen && !calculatorOpen) return
 
     function handleClick(e) {
       if (shopRef.current && !shopRef.current.contains(e.target)) setShopOpen(false)
@@ -250,7 +252,7 @@ export function Header({ onMenuClick }) {
       document.removeEventListener("mousedown", handleClick)
       document.removeEventListener("keydown", handleKey)
     }
-  }, [shopOpen, userOpen, notificationOpen])
+  }, [shopOpen, userOpen, notificationOpen, calculatorOpen])
 
   // ✅ FIX: keep the calculator input focused so typing works even after clicking outside
   useEffect(() => {
@@ -259,7 +261,7 @@ export function Header({ onMenuClick }) {
       calcInputRef.current?.focus()
     }, 30)
     return () => clearTimeout(timer)
-  }, [calculatorOpen, calculatorMinimized, calcExpression])
+  }, [calculatorOpen, calculatorMinimized])
 
   // ✅ FIX: global keyboard for calculator — works even when input is not focused
   useEffect(() => {
@@ -272,7 +274,7 @@ export function Header({ onMenuClick }) {
         target instanceof HTMLElement &&
         !calculatorRef.current?.contains(target) &&
         (target.matches("input, textarea, select") || target.isContentEditable)
-      if (isOutsideInput) return
+      if (isOutsideInput || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return
 
       if (/^[0-9.+*/%()\-]$/.test(event.key)) {
         event.preventDefault()
@@ -302,7 +304,7 @@ export function Header({ onMenuClick }) {
       const width = calculatorRef.current?.querySelector("[data-calculator-panel]")?.offsetWidth || 400
       const height = calculatorRef.current?.querySelector("[data-calculator-panel]")?.offsetHeight || 600
       const nextLeft = Math.max(8, Math.min(window.innerWidth - width - 8, left + event.clientX - startX))
-      const nextTop = Math.max(8, Math.min(window.innerHeight - Math.min(height, 90) - 8, top + event.clientY - startY))
+      const nextTop = Math.max(8, Math.min(window.innerHeight - height - 8, top + event.clientY - startY))
       setCalculatorPosition({ left: nextLeft, top: nextTop })
     }
     const onUp = () => { calculatorDragRef.current = null }
@@ -421,8 +423,8 @@ export function Header({ onMenuClick }) {
 
   async function clearAllNotifications() {
     if (!shopId || notifications.length === 0 || notificationActionLoading) return
-    const confirmed = window.confirm("Clear all notifications for this shop? This cannot be undone.")
-    if (!confirmed) return
+    setConfirmClear(false)
+    setNotificationError("")
     setNotificationActionLoading(true)
     const { error } = await supabase
       .from("reminders")
@@ -431,7 +433,7 @@ export function Header({ onMenuClick }) {
       .eq("record_type", "notification")
     if (error) {
       console.error("Clear notifications failed:", error)
-      window.alert(error.message || "Could not clear notifications.")
+      setNotificationError(error.message || "Could not clear notifications.")
     } else {
       setNotifications([])
       setUnreadCount(0)
@@ -490,12 +492,17 @@ export function Header({ onMenuClick }) {
   useEffect(() => {
     setShopOpen(false)
     setUserOpen(false)
+    setNotificationOpen(false)
     setCalculatorOpen(false)
   }, [pathname])
 
   useEffect(() => {
     if (!shopOpen) setShopQuery("")
   }, [shopOpen])
+
+  useEffect(() => {
+    if (!notificationOpen) { setConfirmClear(false); setNotificationError("") }
+  }, [notificationOpen, shopId])
 
   const shopList = shops || []
   const showShopSearch = shopList.length > SHOP_SEARCH_MIN
@@ -529,7 +536,7 @@ export function Header({ onMenuClick }) {
       : "No unread notifications"
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 backdrop-blur transition-colors dark:border-slate-800 dark:bg-slate-950/95 sm:gap-3 sm:px-4 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 bg-white px-2 transition-colors dark:border-[#303632] dark:bg-[#1c201e] sm:gap-3 sm:px-4 lg:px-5">
       {/* ================= LEFT ================= */}
       <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <button
@@ -550,10 +557,10 @@ export function Header({ onMenuClick }) {
           </p>
         </div>
 
-        <div className="hidden h-8 w-px bg-slate-200 dark:bg-slate-800 lg:block" aria-hidden="true" />
+        <div className="hidden h-8 w-px bg-slate-200 dark:bg-[#2b302d] lg:block" aria-hidden="true" />
 
         {/* Shop switcher */}
-        <div className="relative" ref={shopRef}>
+        <div className="relative min-w-0" ref={shopRef}>
           <button
             type="button"
             onClick={() => {
@@ -565,7 +572,7 @@ export function Header({ onMenuClick }) {
             aria-expanded={shopOpen}
             aria-label="Switch shop"
             className={cn(
-              "inline-flex h-10 max-w-[150px] cursor-pointer items-center gap-2 rounded-xl border border-violet-200 bg-white/90 px-3 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-800 sm:max-w-[220px] sm:gap-2.5 sm:px-4",
+              "inline-flex h-10 max-w-[clamp(86px,28vw,150px)] cursor-pointer items-center gap-2 rounded-full border border-[#e2e5df] bg-white/90 px-3 text-sm font-medium text-slate-700 shadow-none transition-all hover:border-[#a4bc79] hover:bg-[#f0f3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-[#363d38] dark:bg-[#222624] dark:text-slate-200 dark:hover:border-[#465048] dark:hover:bg-[#303632] sm:max-w-[180px] lg:max-w-[220px] sm:gap-2.5 sm:px-4",
               shopOpen && "border-emerald-500 ring-2 ring-emerald-500/20 dark:border-emerald-500"
             )}
           >
@@ -585,7 +592,7 @@ export function Header({ onMenuClick }) {
             <div
               role="menu"
               aria-label="Your shops"
-              className="absolute left-0 top-full z-50 mt-2 w-[270px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 sm:w-72"
+              className="fixed left-2 right-2 top-[4.5rem] z-50 mt-0 sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-[270px] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-[#363d38] dark:bg-[#222624] sm:w-72"
             >
               <p className="px-3 pb-1.5 pt-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Your Shops
@@ -605,7 +612,7 @@ export function Header({ onMenuClick }) {
                     placeholder="Search shops"
                     aria-label="Search shops"
                     autoFocus
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-800 placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/20 dark:border-[#363d38] dark:bg-[#2b302d] dark:text-slate-200"
                   />
                 </div>
               )}
@@ -629,7 +636,7 @@ export function Header({ onMenuClick }) {
                           setShopOpen(false)
                         }}
                         className={cn(
-                          "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-sm font-medium transition-all hover:border-violet-100 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:hover:border-slate-700 dark:hover:bg-slate-800",
+                          "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-sm font-medium transition-all hover:border-[#e4eadb] hover:bg-[#f0f3eb] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30 dark:hover:border-slate-700 dark:hover:bg-[#303632]",
                           selected && "bg-emerald-50/60 dark:bg-emerald-900/20"
                         )}
                       >
@@ -637,8 +644,8 @@ export function Header({ onMenuClick }) {
                           className={cn(
                             "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border",
                             selected
-                              ? "border-emerald-200 bg-white text-emerald-600 dark:border-emerald-800 dark:bg-slate-900 dark:text-emerald-400"
-                              : "border-slate-100 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                              ? "border-emerald-200 bg-white text-emerald-600 dark:border-emerald-800 dark:bg-[#222624] dark:text-emerald-400"
+                              : "border-slate-100 bg-slate-50 text-slate-500 dark:border-[#363d38] dark:bg-[#2b302d] dark:text-slate-400"
                           )}
                         >
                           <Store className="h-4 w-4" aria-hidden="true" />
@@ -667,7 +674,7 @@ export function Header({ onMenuClick }) {
                 )}
               </div>
 
-              <div className="border-t border-slate-100 py-1.5 dark:border-slate-800">
+              <div className="border-t border-slate-100 py-1.5 dark:border-[#303632]">
                 <button
                   type="button"
                   role="menuitem"
@@ -675,7 +682,7 @@ export function Header({ onMenuClick }) {
                     setShopOpen(false)
                     navigate("/settings")
                   }}
-                  className={cn(ACTION_BUTTON, "h-10 w-full cursor-pointer justify-start border-transparent bg-transparent text-emerald-700 shadow-none hover:border-violet-100 hover:bg-violet-50 dark:text-emerald-400 dark:hover:border-slate-700 dark:hover:bg-slate-800")}
+                  className={cn(ACTION_BUTTON, "h-10 w-full cursor-pointer justify-start border-transparent bg-transparent text-emerald-700 shadow-none hover:border-[#e4eadb] hover:bg-[#f0f3eb] dark:text-emerald-400 dark:hover:border-slate-700 dark:hover:bg-[#303632]")}
                 >
                   <Settings className="h-4 w-4" aria-hidden="true" />
                   Manage Shops
@@ -687,7 +694,7 @@ export function Header({ onMenuClick }) {
       </div>
 
       {/* ================= RIGHT ================= */}
-      <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         {!online && (
           <span
             role="status"
@@ -699,7 +706,7 @@ export function Header({ onMenuClick }) {
         )}
 
         {pathname !== "/bills/new" && (
-          <Link to="/bills/new" className={cn(ACTION_BUTTON, "hidden sm:inline-flex")}>
+          <Link to="/bills/new" className={cn(ACTION_BUTTON, "hidden lg:inline-flex bg-[#607b36] text-white border-[#607b36] hover:bg-[#50682e] hover:text-white dark:bg-[#607b36] dark:text-white")}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             Create bill
           </Link>
@@ -724,7 +731,7 @@ export function Header({ onMenuClick }) {
               ? <BellRing className="h-5 w-5" aria-hidden="true" />
               : <Bell className="h-5 w-5" aria-hidden="true" />}
             {unreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-violet-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-slate-950">
+              <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#607b36] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white dark:ring-[#1c201e]">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -734,11 +741,11 @@ export function Header({ onMenuClick }) {
             <div
               role="dialog"
               aria-label="Important notifications"
-              className="fixed inset-x-2 top-[4.5rem] z-[60] mx-auto flex max-h-[calc(100dvh-5.5rem)] w-auto max-w-md flex-col overflow-hidden rounded-2xl border border-violet-100 bg-white shadow-[0_18px_50px_rgba(30,27,75,0.18)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:max-h-[min(34rem,calc(100dvh-6rem))] sm:w-[min(22rem,calc(100vw-1.5rem))]"
+              className="fixed inset-x-2 top-[4.5rem] z-[60] mx-auto flex max-h-[calc(100dvh-5.5rem)] w-auto max-w-md flex-col overflow-hidden rounded-2xl border border-[#e4eadb] bg-white shadow-[0_18px_50px_rgba(30,27,75,0.18)] dark:border-[#363d38] dark:bg-[#222624] dark:shadow-black/40 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mx-0 sm:mt-2 sm:max-h-[min(34rem,calc(100dvh-6rem))] sm:w-[min(22rem,calc(100vw-1.5rem))]"
             >
-              <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+              <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 dark:border-[#303632]">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700 dark:bg-violet-500/10 dark:text-violet-300">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#f0f3eb] text-[#50682e] dark:bg-[#607b36]/10 dark:text-[#b5ca91]">
                     <BellRing className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
@@ -751,7 +758,7 @@ export function Header({ onMenuClick }) {
                 <button
                   type="button"
                   onClick={() => setNotificationOpen(false)}
-                  className="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  className="cursor-pointer rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-[#303632] dark:hover:text-slate-200"
                   aria-label="Close notifications"
                 >
                   <X className="h-4 w-4" />
@@ -759,13 +766,13 @@ export function Header({ onMenuClick }) {
               </div>
 
               {notifications.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 dark:border-slate-800 sm:px-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 dark:border-[#303632] sm:px-4">
                   {unreadCount > 0 ? (
                     <button
                       type="button"
                       onClick={markAllNotificationsRead}
                       disabled={notificationActionLoading}
-                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-50 disabled:opacity-50 dark:text-violet-300 dark:hover:bg-slate-800"
+                      className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-[#50682e] transition hover:bg-[#f0f3eb] disabled:opacity-50 dark:text-[#b5ca91] dark:hover:bg-[#303632]"
                     >
                       {notificationActionLoading
                         ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -775,9 +782,9 @@ export function Header({ onMenuClick }) {
                   ) : <span className="px-2 text-[11px] text-slate-400">All caught up</span>}
                   <button
                     type="button"
-                    onClick={clearAllNotifications}
+                    onClick={() => setConfirmClear(true)}
                     disabled={notificationActionLoading}
-                    className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                    className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                   >
                     {notificationActionLoading
                       ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -787,6 +794,17 @@ export function Header({ onMenuClick }) {
                 </div>
               )}
 
+              {confirmClear && (
+                <div className="mx-3 my-2 rounded-2xl border border-rose-200 bg-rose-50 p-3 dark:border-rose-900 dark:bg-rose-950/30">
+                  <p className="text-sm font-semibold text-rose-700 dark:text-rose-300">Clear all notifications?</p>
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">This cannot be undone.</p>
+                  <div className="mt-3 flex justify-end gap-2">
+                    <button type="button" className={ACTION_BUTTON} onClick={() => setConfirmClear(false)}>Cancel</button>
+                    <button type="button" className="h-10 rounded-full bg-rose-700 px-4 text-sm font-medium text-white" onClick={clearAllNotifications} disabled={notificationActionLoading}>Clear all</button>
+                  </div>
+                </div>
+              )}
+              {notificationError && <p role="alert" className="px-4 py-2 text-xs text-rose-600 dark:text-rose-300">{notificationError}</p>}
               <div className="min-h-0 flex-1 overflow-y-auto">
                 {notificationLoading ? (
                   <div className="flex items-center justify-center gap-2 px-4 py-10 text-xs text-slate-500 dark:text-slate-400">
@@ -811,15 +829,15 @@ export function Header({ onMenuClick }) {
                           type="button"
                           onClick={() => openNotification(notification)}
                           className={cn(
-                            "flex w-full cursor-pointer gap-3 px-4 py-3 text-left transition-colors hover:bg-violet-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500 dark:hover:bg-slate-800/80",
-                            !notification.is_read && "bg-violet-50/40 dark:bg-violet-500/[0.06]"
+                            "flex w-full cursor-pointer gap-3 px-4 py-3 text-left transition-colors hover:bg-[#f0f3eb]/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#607b36] dark:hover:bg-[#303632]/80",
+                            !notification.is_read && "bg-[#f0f3eb]/40 dark:bg-[#607b36]/[0.06]"
                           )}
                         >
                           <span className={cn(
                             "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl",
                             notification.is_read
-                              ? "bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
-                              : "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300"
+                              ? "bg-slate-100 text-slate-500 dark:bg-[#2b302d] dark:text-slate-400"
+                              : "bg-[#e4eadb] text-[#50682e] dark:bg-[#607b36]/15 dark:text-[#b5ca91]"
                           )}>
                             <Bell className="h-4 w-4" />
                           </span>
@@ -831,7 +849,7 @@ export function Header({ onMenuClick }) {
                                   ? "font-medium text-slate-700 dark:text-slate-300"
                                   : "font-bold text-slate-900 dark:text-slate-100"
                               )}>{title}</span>
-                              {!notification.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-violet-600" />}
+                              {!notification.is_read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#607b36]" />}
                             </span>
                             <span className="mt-1 line-clamp-2 block text-[11px] leading-4 text-slate-500 dark:text-slate-400">{body}</span>
                             <span className="mt-1.5 flex items-center gap-1 text-[10px] text-slate-400 dark:text-slate-500">
@@ -846,14 +864,14 @@ export function Header({ onMenuClick }) {
                 )}
               </div>
 
-              <div className="border-t border-slate-100 p-2.5 dark:border-slate-800">
+              <div className="border-t border-slate-100 p-2.5 dark:border-[#303632]">
                 <button
                   type="button"
                   onClick={() => {
                     setNotificationOpen(false)
                     navigate("/reminders")
                   }}
-                  className="flex h-9 w-full cursor-pointer items-center justify-center rounded-xl bg-violet-50 text-xs font-semibold text-violet-700 transition hover:bg-violet-100 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+                  className="flex h-9 w-full cursor-pointer items-center justify-center rounded-full bg-[#f0f3eb] text-xs font-semibold text-[#50682e] transition hover:bg-[#e4eadb] dark:bg-[#607b36]/10 dark:text-[#b5ca91] dark:hover:bg-[#607b36]/20"
                 >
                   View all notifications
                 </button>
@@ -863,7 +881,7 @@ export function Header({ onMenuClick }) {
         </div>
 
         {/* Calculator */}
-        <div className="relative hidden sm:block" ref={calculatorRef}>
+        <div className="relative hidden md:block" ref={calculatorRef}>
           <button
             type="button"
             onClick={(event) => {
@@ -884,14 +902,14 @@ export function Header({ onMenuClick }) {
               setShopOpen(false)
               setUserOpen(false)
             }}
-            className="relative hidden h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 sm:inline-flex"
+            className="relative hidden h-10 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-none transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 dark:border-[#363d38] dark:bg-[#222624] dark:text-slate-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300 sm:inline-flex"
             title="Calculator"
             aria-label="Open calculator"
             aria-haspopup="dialog"
             aria-expanded={calculatorOpen}
           >
             <Calculator className="h-4 w-4" aria-hidden="true" />
-            <span>Calculator</span>
+            <span className="hidden xl:inline">Calculator</span>
           </button>
 
           {calculatorOpen && (
@@ -904,20 +922,20 @@ export function Header({ onMenuClick }) {
                 zIndex: 9999,
                 ...(calculatorPosition ? { left: calculatorPosition.left, top: calculatorPosition.top, right: "auto" } : { right: 24, top: 64 }),
                 width: calculatorLarge ? "min(440px, calc(100vw - 24px))" : "min(360px, calc(100vw - 24px))",
-                height: calculatorMinimized ? "auto" : (calculatorLarge ? "min(620px, calc(100dvh - 32px))" : "min(540px, calc(100dvh - 32px))"),
-                minWidth: 300,
+                height: "auto",
+                minWidth: "min(300px, calc(100vw - 16px))",
                 minHeight: calculatorMinimized ? "auto" : 300,
                 maxWidth: "calc(100vw - 16px)",
                 maxHeight: "calc(100dvh - 16px)",
                 resize: calculatorMinimized ? "none" : "both",
                 overflow: "auto",
               }}
-              className="rounded-[18px] border border-slate-200 bg-white p-3 shadow-[0_14px_36px_rgba(15,23,42,0.16)] dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/40"
+              className="rounded-[20px] border border-slate-200 bg-white p-3 shadow-[0_14px_36px_rgba(15,23,42,0.16)] dark:border-[#363d38] dark:bg-[#222624] dark:shadow-black/40"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => event.stopPropagation()}
             >
               <div
-                className="mb-3 flex cursor-move select-none items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800"
+                className="mb-3 flex cursor-move touch-none select-none items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-[#303632]"
                 onPointerDown={(event) => {
                   if (event.target.closest("button")) return
                   const rect = event.currentTarget.parentElement.getBoundingClientRect()
@@ -932,19 +950,19 @@ export function Header({ onMenuClick }) {
                   <span className="hidden text-[10px] font-medium text-slate-400 sm:inline">DRAG TO MOVE</span>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button type="button" onClick={() => setCalculatorMinimized((v) => !v)} aria-label={calculatorMinimized ? "Restore calculator" : "Minimize calculator"} title={calculatorMinimized ? "Restore" : "Minimize"} className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                  <button type="button" onClick={() => setCalculatorMinimized((v) => !v)} aria-label={calculatorMinimized ? "Restore calculator" : "Minimize calculator"} title={calculatorMinimized ? "Restore" : "Minimize"} className="cursor-pointer rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#303632]">
                     <Minus className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setCalculatorLarge((v) => !v)} aria-label="Toggle calculator size" title="Toggle size" className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                  <button type="button" onClick={() => setCalculatorLarge((v) => !v)} aria-label="Toggle calculator size" title="Toggle size" className="cursor-pointer rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#303632]">
                     <Maximize2 className="h-4 w-4" />
                   </button>
-                  <button type="button" onClick={() => setCalculatorOpen(false)} aria-label="Close calculator" className="cursor-pointer rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800">
+                  <button type="button" onClick={() => setCalculatorOpen(false)} aria-label="Close calculator" className="cursor-pointer rounded-full p-1.5 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-[#303632]">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
               {!calculatorMinimized && <>
-                <div className="mb-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+                <div className="mb-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-[#363d38] dark:bg-[#2b302d]">
                   {/* ✅ FIX: ref so we can refocus; typing works after outside click */}
                   <input
                     ref={calcInputRef}
@@ -974,13 +992,13 @@ export function Header({ onMenuClick }) {
                 </div>
                 <p className="mb-2 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500">Keyboard: type numbers/operators · Enter = calculate · Backspace = delete · Esc = close</p>
                 <div className="mb-1.5 grid grid-cols-4 gap-1.5">
-                  {["√", "x²", "±", "%"].map((key) => <button key={key} type="button" onClick={() => handleCalculatorKey(key)} className="h-9 cursor-pointer rounded-lg border border-emerald-100 bg-emerald-50 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20">{key}</button>)}
+                  {["√", "x²", "±", "%"].map((key) => <button key={key} type="button" onClick={() => handleCalculatorKey(key)} className="h-9 cursor-pointer rounded-full border border-emerald-100 bg-emerald-50 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20">{key}</button>)}
                 </div>
                 <div className="grid grid-cols-4 gap-1.5">
                   {["AC", "DEL", "(", ")", "7", "8", "9", "/", "4", "5", "6", "*", "1", "2", "3", "-", "0", "00", ".", "+"].map((key) => (
-                    <button key={key} type="button" onClick={() => handleCalculatorKey(key)} className={cn("h-10 cursor-pointer rounded-lg border text-sm font-semibold transition active:scale-95", ["AC", "DEL"].includes(key) ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300" : ["/", "*", "-", "+"].includes(key) ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700")}>{key}</button>
+                    <button key={key} type="button" onClick={() => handleCalculatorKey(key)} className={cn("h-10 cursor-pointer rounded-full border text-sm font-semibold transition active:scale-95", ["AC", "DEL"].includes(key) ? "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-300" : ["/", "*", "-", "+"].includes(key) ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-500/20 dark:bg-emerald-500/10 dark:text-emerald-300" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#363d38] dark:bg-[#2b302d] dark:text-slate-200 dark:hover:bg-slate-700")}>{key}</button>
                   ))}
-                  <button type="button" onClick={() => handleCalculatorKey("=")} className="col-span-4 h-11 cursor-pointer rounded-xl bg-emerald-600 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99]">Calculate =</button>
+                  <button type="button" onClick={() => handleCalculatorKey("=")} className="col-span-4 h-11 cursor-pointer rounded-full bg-[#607b36] text-sm font-bold text-white shadow-none transition hover:bg-[#50682e] active:scale-[0.99]">Calculate =</button>
                 </div>
               </>}
             </div>
@@ -998,7 +1016,7 @@ export function Header({ onMenuClick }) {
           {isDark ? <Sun className="h-5 w-5" aria-hidden="true" /> : <Moon className="h-5 w-5" aria-hidden="true" />}
         </button>
 
-        <div className="mx-1 hidden h-8 w-px bg-slate-200 dark:bg-slate-800 sm:block" aria-hidden="true" />
+        <div className="mx-1 hidden h-8 w-px bg-slate-200 dark:bg-[#2b302d] sm:block" aria-hidden="true" />
 
         {/* User menu */}
         <div className="relative" ref={userRef}>
@@ -1013,11 +1031,11 @@ export function Header({ onMenuClick }) {
             aria-expanded={userOpen}
             aria-label="Account menu"
             className={cn(
-              "flex cursor-pointer items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-slate-800 sm:pr-2.5",
-              userOpen && "bg-slate-50 dark:bg-slate-800"
+              "flex cursor-pointer items-center gap-2.5 rounded-full p-1.5 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:hover:bg-[#303632] sm:pr-2.5",
+              userOpen && "bg-slate-50 dark:bg-[#2b302d]"
             )}
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-emerald-100 text-sm font-semibold text-emerald-700 shadow-sm dark:border-slate-700 dark:bg-emerald-900/30 dark:text-emerald-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-emerald-100 text-sm font-semibold text-emerald-700 shadow-none dark:border-[#363d38] dark:bg-emerald-900/30 dark:text-emerald-400">
               {avatarUrl ? (
                 <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -1044,9 +1062,9 @@ export function Header({ onMenuClick }) {
             <div
               role="menu"
               aria-label="Account menu"
-              className="absolute right-0 top-full z-50 mt-2 w-[min(15rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-violet-100 bg-white py-1.5 shadow-xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30"
+              className="absolute right-0 top-full z-50 mt-2 w-[min(15rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-[#e4eadb] bg-white py-1.5 shadow-lg dark:border-[#363d38] dark:bg-[#222624] dark:shadow-black/30"
             >
-              <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
+              <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 dark:border-[#303632]">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-emerald-100 text-sm font-semibold text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
                   {avatarUrl ? (
                     <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
@@ -1090,7 +1108,7 @@ export function Header({ onMenuClick }) {
                 </button>
               </div>
 
-              <div className="mt-1.5 border-t border-slate-100 pt-1.5 dark:border-slate-800">
+              <div className="mt-1.5 border-t border-slate-100 pt-1.5 dark:border-[#303632]">
                 <button
                   type="button"
                   role="menuitem"
