@@ -119,7 +119,7 @@ const AVATAR_COLORS = [
   "bg-amber-100 text-amber-700",
   "bg-teal-100 text-teal-700",
   "bg-orange-100 text-orange-700",
-  "bg-violet-100 text-violet-700",
+  "bg-slate-100 text-slate-700",
 ]
 
 const LIST_FILTERS = [
@@ -161,17 +161,17 @@ const PRESETS = [
 ]
 
 const fieldClass =
-  "h-11 rounded-xl border-violet-100 bg-white text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
+  "h-11 rounded-full border-slate-100 bg-white text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
 
 const cardClass =
-  "overflow-hidden rounded-[20px] border border-white/80 bg-white/85 shadow-[0_5px_18px_rgba(80,65,130,0.07)] backdrop-blur-sm"
+  "overflow-hidden rounded-[20px] border border-white/80 bg-white/85 shadow-none "
 
 // Shared look for every non-destructive action button — matches the Export button.
 const outlineBtn =
-  "rounded-xl border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+  "rounded-full border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
 
 const dangerOutlineBtn =
-  "rounded-xl border-rose-200 bg-rose-50 text-rose-700 shadow-sm hover:border-rose-300 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950"
+  "rounded-xl border-rose-200 bg-rose-50 text-rose-700 shadow-none hover:border-rose-300 hover:bg-rose-100 dark:border-rose-900 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-950"
 
 /* ==================================================
    HELPERS
@@ -643,12 +643,12 @@ function Skeleton({ className = "" }) {
 function PageSkeleton({ label }) {
   return (
     <div
-      className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6"
+      className="cu-page min-h-full w-full min-w-0 space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-5 lg:px-6"
       aria-busy="true"
       aria-label={label}
     >
       <Skeleton className="h-16 w-72" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <div className="cu-financial grid grid-cols-2 gap-0 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-[104px] rounded-[20px]" />
         ))}
@@ -662,46 +662,36 @@ const TONES = {
   green: "bg-emerald-100/80 text-emerald-700",
   blue: "bg-blue-100/80 text-blue-700",
   pink: "bg-pink-100/80 text-pink-700",
-  purple: "bg-violet-100/80 text-violet-700",
+  purple: "bg-slate-100/80 text-slate-700",
 }
 
 const ACCENTS = {
   green: "text-emerald-700",
   blue: "text-blue-700",
   pink: "text-pink-700",
-  purple: "text-violet-700",
+  purple: "text-slate-700",
 }
 
-function SummaryCard({ label, value, detail, icon: Icon, tone = "green", valueClass = "text-[#151934]" }) {
+function SummaryCard({ label, value, detail, icon: Icon, tone = "green", valueClass = "text-[#0f172a]" }) {
   return (
-    <Card className="overflow-hidden rounded-[20px] border border-white/80 bg-white/80 shadow-[0_4px_15px_rgba(80,65,130,0.07)] backdrop-blur-sm">
-      <CardContent className="flex min-w-0 items-center gap-4 p-4 sm:p-5">
-        <div className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}>
-          <Icon className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600">{label}</p>
-          <h3 className={`mt-1.5 break-words text-[23px] font-bold leading-tight tracking-tight tabular-nums ${valueClass}`}>
-            {value}
-          </h3>
-          <p className={`mt-1.5 text-xs font-semibold ${ACCENTS[tone]}`}>{detail}</p>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="cu-stat min-w-0">
+      <div className="flex items-center gap-2 text-sm font-medium text-slate-600"><Icon className={`h-5 w-5 shrink-0 ${tone === "pink" || tone === "purple" ? "text-rose-600" : tone === "blue" ? "text-emerald-700" : "text-[#607b36]"}`} />{label}</div>
+      <h3 className={`cu-value ${tone === "pink" || tone === "purple" ? "text-rose-600" : valueClass}`}>{value}</h3>
+      <p className="cu-note text-xs text-slate-500">{detail}</p>
+    </div>
   )
 }
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#eae7f4] px-5 py-4">
+    <div className="flex items-center justify-between gap-3 border-b border-[#e2e5e0] px-5 py-4">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
           <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
-          <h2 className="text-[16px] font-bold tracking-tight text-[#171a36]">{title}</h2>
+          <h2 className="text-[16px] font-bold tracking-tight text-[#0f172a]">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
         </div>
       </div>
@@ -731,7 +721,7 @@ function StatusPill({ status }) {
 
 function TypePill({ children, tone = "violet" }) {
   const styles = {
-    violet: "border-violet-100 bg-violet-50 text-violet-700",
+    violet: "border-slate-100 bg-slate-50 text-slate-700",
     slate: "border-slate-200 bg-slate-100 text-slate-600",
   }
   return (
@@ -767,7 +757,7 @@ function Avatar({ name, photo, className = "" }) {
 function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex min-h-[260px] flex-col items-center justify-center px-5 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-600">
         <Icon className="h-7 w-7" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-sm font-bold text-slate-900">{title}</h3>
@@ -779,7 +769,7 @@ function EmptyState({ icon: Icon, title, description, action }) {
 
 function NoShopState({ title, description }) {
   return (
-    <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 bg-white/80 p-8 text-center">
+    <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white/80 p-8 text-center">
       <div className="max-w-sm">
         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
           <Users className="h-7 w-7" aria-hidden="true" />
@@ -812,7 +802,7 @@ function ErrorBanner({ message, onRetry }) {
 function DetailRow({ label, value, icon: Icon }) {
   return (
     <div className="flex items-start gap-3">
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-50 text-violet-700">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-700">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </div>
       <div className="min-w-0">
@@ -826,17 +816,11 @@ function DetailRow({ label, value, icon: Icon }) {
 }
 
 function MiniStat({ label, value, note, tone = "slate" }) {
-  const styles = {
-    slate: "border-[#ece9f5] bg-white text-slate-900",
-    rose: "border-rose-100 bg-rose-50/70 text-rose-700",
-    amber: "border-amber-100 bg-amber-50/70 text-amber-700",
-    emerald: "border-emerald-100 bg-emerald-50/70 text-emerald-700",
-  }
+  const Icon = /bill/i.test(label) ? Receipt : /overdue|today/i.test(label) ? Clock3 : /advance|remaining/i.test(label) ? Wallet : IndianRupee
   return (
-    <div className={`rounded-2xl border p-3.5 ${styles[tone]}`}>
-      <p className="text-[11px] font-semibold opacity-80">{label}</p>
-      <p className="mt-1.5 break-words text-lg font-bold tracking-tight tabular-nums">{value}</p>
-      {note && <p className="mt-0.5 text-[11px] opacity-80">{note}</p>}
+    <div className={`cu-mini cu-mini-${tone}`}>
+      <div className="cu-mini-line"><Icon size={16} aria-hidden="true"/><span>{label}</span></div><strong className="cu-mini-value">{value}</strong>
+      {note && <p className="cu-mini-note">{note}</p>}
     </div>
   )
 }
@@ -856,15 +840,15 @@ function FilterChip({ active, onClick, children, count }) {
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
+      className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40 ${
         active
-          ? "border-violet-300 bg-violet-100 text-violet-800"
-          : "border-violet-200 bg-white text-slate-700 hover:bg-violet-50"
+          ? "border-slate-300 bg-slate-100 text-slate-800"
+          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
       }`}
     >
       {children}
       {count !== undefined && (
-        <span className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${active ? "bg-white text-violet-800" : "bg-violet-50 text-slate-600"}`}>
+        <span className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${active ? "bg-white text-slate-800" : "bg-slate-50 text-slate-600"}`}>
           {count}
         </span>
       )}
@@ -874,14 +858,14 @@ function FilterChip({ active, onClick, children, count }) {
 
 function SearchBox({ value, onChange, placeholder, label, className = "" }) {
   return (
-    <div className={`relative ${className}`}>
+    <div className={`cu-search relative ${className}`}>
       <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className={`${fieldClass} pl-10 pr-10`}
+        className={`${fieldClass} !pl-11 !pr-10`}
       />
       {value && (
         <button
@@ -908,7 +892,7 @@ function Pagination({ info, onChange, noun = "items" }) {
   }, [safePage, totalPages])
 
   return (
-    <div className="flex flex-col gap-3 border-t border-[#eeecf5] bg-white/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <div className="flex flex-col gap-3 border-t border-[#e2e5e0] bg-white/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <p className="text-xs font-medium text-slate-600" aria-live="polite">
         Showing <span className="font-semibold text-slate-800">{from}–{to}</span> of{" "}
         <span className="font-semibold text-slate-800">{total.toLocaleString("en-IN")}</span> {noun}
@@ -923,7 +907,7 @@ function Pagination({ info, onChange, noun = "items" }) {
             aria-label="Previous page"
             disabled={safePage <= 1}
             onClick={() => onChange(safePage - 1)}
-            className="h-8 w-8 rounded-full border-violet-200 bg-white p-0 text-slate-600 shadow-sm hover:bg-violet-50 disabled:opacity-40"
+            className="h-8 w-8 rounded-full border-slate-200 bg-white p-0 text-slate-600 shadow-none hover:bg-slate-50 disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
@@ -939,10 +923,10 @@ function Pagination({ info, onChange, noun = "items" }) {
                 aria-label={`Page ${item}`}
                 aria-current={safePage === item ? "page" : undefined}
                 onClick={() => onChange(item)}
-                className={`h-8 min-w-8 rounded-full px-0 text-xs font-semibold shadow-sm ${
+                className={`h-8 min-w-8 rounded-full px-0 text-xs font-semibold shadow-none ${
                   safePage === item
-                    ? "border-violet-700 bg-violet-700 text-white hover:bg-violet-800"
-                    : "border-violet-200 bg-white text-slate-700 hover:bg-violet-50"
+                    ? "border-slate-700 bg-slate-700 text-white hover:bg-slate-800"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 {item}
@@ -957,7 +941,7 @@ function Pagination({ info, onChange, noun = "items" }) {
             aria-label="Next page"
             disabled={safePage >= totalPages}
             onClick={() => onChange(safePage + 1)}
-            className="h-8 w-8 rounded-full border-violet-200 bg-white p-0 text-slate-600 shadow-sm hover:bg-violet-50 disabled:opacity-40"
+            className="h-8 w-8 rounded-full border-slate-200 bg-white p-0 text-slate-600 shadow-none hover:bg-slate-50 disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" />
           </Button>
@@ -1028,7 +1012,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex h-11 w-full max-w-full items-center gap-2 rounded-xl border border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 sm:w-auto sm:max-w-[270px]"
+        className="flex h-11 w-full max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40 sm:w-auto sm:max-w-[270px]"
       >
         <CalendarDays className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
         <span className="truncate">{label}</span>
@@ -1045,7 +1029,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
           <div
             role="menu"
             aria-label="Choose period"
-            className="fixed inset-x-3 bottom-3 z-50 max-h-[85vh] overflow-y-auto rounded-2xl border border-violet-100 bg-white p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+8px)] sm:z-30 sm:max-h-none sm:w-[290px] sm:overflow-visible sm:pb-2"
+            className="fixed inset-x-3 bottom-3 z-50 max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-100 bg-white p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-none sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+8px)] sm:z-30 sm:max-h-none sm:w-[290px] sm:overflow-visible sm:pb-2"
           >
             {[...PRESETS, { mode: "overall", label: "All time" }].map((option) => {
               const active = period.mode === option.mode
@@ -1056,8 +1040,8 @@ function PeriodMenu({ period, onChange, range, label, today }) {
                   role="menuitemradio"
                   aria-checked={active}
                   onClick={() => choose(option.mode)}
-                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
-                    active ? "bg-emerald-50 font-semibold text-emerald-800" : "text-slate-700 hover:bg-violet-50"
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40 ${
+                    active ? "bg-emerald-50 font-semibold text-emerald-800" : "text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   {option.label}
@@ -1066,7 +1050,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
               )
             })}
 
-            <div className="mt-2 border-t border-[#eeecf5] px-1 pb-1 pt-3">
+            <div className="mt-2 border-t border-[#e2e5e0] px-1 pb-1 pt-3">
               <p className={`mb-2 px-2 text-xs font-semibold ${period.mode === "custom" ? "text-emerald-800" : "text-slate-500"}`}>
                 Pick dates
               </p>
@@ -1079,7 +1063,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
                     value={range.from || ""}
                     max={range.to || today}
                     onChange={(e) => changeCustom("from", e.target.value)}
-                    className="h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
                   />
                 </label>
                 <label className="block">
@@ -1090,7 +1074,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
                     min={range.from || undefined}
                     max={today}
                     onChange={(e) => changeCustom("to", e.target.value)}
-                    className="h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40"
+                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
                   />
                 </label>
               </div>
@@ -1121,7 +1105,7 @@ function PeriodMenu({ period, onChange, range, label, today }) {
 const CONFIRM_TONES = {
   rose: { box: "bg-rose-100/80 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300", button: "border-rose-600 bg-rose-600 text-white hover:bg-rose-700 dark:border-rose-500 dark:bg-rose-600 dark:text-white dark:hover:bg-rose-700" },
   amber: { box: "bg-amber-100/80 text-amber-600", button: "border-amber-200 bg-white text-amber-800 hover:bg-amber-50" },
-  emerald: { box: "bg-emerald-100/80 text-emerald-700", button: "border-violet-200 bg-white text-slate-700 hover:bg-violet-50" },
+  emerald: { box: "bg-emerald-100/80 text-emerald-700", button: "border-slate-200 bg-white text-slate-700 hover:bg-slate-50" },
 }
 
 function ConfirmDialog({
@@ -1144,7 +1128,7 @@ function ConfirmDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !loading && onOpenChange(next)}>
-      <DialogContent className="max-w-sm gap-0 overflow-hidden rounded-2xl border-0 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:max-w-md">
+      <DialogContent className="cu-dialog max-w-sm gap-0 overflow-hidden rounded-2xl border-0 p-0 shadow-none sm:max-w-md">
         <div className="flex flex-col items-center px-6 py-6 text-center">
           <div className={`mb-4 flex h-14 w-14 items-center justify-center rounded-full ${style.box}`}>
             <Icon className="h-7 w-7" aria-hidden="true" />
@@ -1155,7 +1139,7 @@ function ConfirmDialog({
           {children && <div className="mt-4 w-full text-left">{children}</div>}
         </div>
 
-        <DialogFooter className="flex flex-col gap-2 border-t border-[#eeecf5] bg-[#faf9ff] p-4 sm:flex-row sm:justify-end">
+        <DialogFooter className="flex flex-col gap-2 border-t border-[#e2e5e0] bg-[#f8f9f6] p-4 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
@@ -1171,7 +1155,7 @@ function ConfirmDialog({
               type="button"
               disabled={loading || confirmDisabled}
               onClick={onConfirm}
-              className={`h-10 w-full gap-2 rounded-xl border px-5 text-sm font-medium shadow-sm sm:w-auto ${style.button}`}
+              className={`h-10 w-full gap-2 rounded-xl border px-5 text-sm font-medium shadow-none sm:w-auto ${style.button}`}
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               {loading ? loadingLabel : confirmLabel}
@@ -1191,7 +1175,7 @@ function FormSection({ icon: Icon, title, description, children }) {
           <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
         <div>
-          <h3 className="text-sm font-bold text-[#171a36]">{title}</h3>
+          <h3 className="text-sm font-bold text-[#0f172a]">{title}</h3>
           {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
         </div>
       </div>
@@ -1239,15 +1223,15 @@ function CustomerFormDialog({ ctl }) {
   return (
     <>
       <Dialog open={open} onOpenChange={(next) => !next && ctl.requestClose()}>
-        <DialogContent className="max-h-[94vh] gap-0 overflow-hidden rounded-[20px] border-0 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:max-w-[640px]">
-          <div className="border-b border-[#eae7f4] bg-gradient-to-br from-emerald-50 via-[#f7f5ff] to-white px-5 pb-5 pt-6 sm:px-7">
+        <DialogContent className="cu-dialog cu-form-dialog max-h-[94vh] gap-0 overflow-hidden rounded-[20px] border-0 p-0 shadow-none sm:max-w-[640px]">
+          <div className="border-b border-[#e2e5e0] bg-white px-5 pb-5 pt-6 sm:px-7">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-lg shadow-emerald-700/25">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-none">
                 {editing ? <Pencil className="h-5 w-5" aria-hidden="true" /> : <UserRound className="h-5 w-5" aria-hidden="true" />}
               </div>
 
               <div className="min-w-0 flex-1 pr-6">
-                <DialogTitle className="text-lg font-bold tracking-tight text-[#171a36]">
+                <DialogTitle className="text-lg font-bold tracking-tight text-[#0f172a]">
                   {editing ? "Edit customer" : "Add new customer"}
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-sm text-slate-600">
@@ -1262,9 +1246,9 @@ function CustomerFormDialog({ ctl }) {
           <form onSubmit={ctl.submit} noValidate className="flex max-h-[calc(94vh-112px)] flex-col">
             <div className="flex-1 space-y-6 overflow-y-auto bg-white px-5 py-6 sm:px-7">
               {/* Photo */}
-              <div className="flex flex-col items-center gap-4 rounded-2xl border border-violet-100 bg-[#faf9ff] p-4 sm:flex-row">
+              <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-100 bg-[#f8f9f6] p-4 sm:flex-row">
                 <div className="relative shrink-0">
-                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-emerald-50 text-xl font-bold text-emerald-800 shadow-sm">
+                  <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-emerald-50 text-xl font-bold text-emerald-800 shadow-none">
                     {form.photo_preview ? (
                       <img src={form.photo_preview} alt="Customer profile preview" className="h-full w-full object-cover" />
                     ) : (
@@ -1278,11 +1262,11 @@ function CustomerFormDialog({ ctl }) {
                   )}
                 </div>
 
-                <div className="min-w-0 flex-1 text-center sm:text-left">
+                <div className="min-w-0 flex-1 text-left">
                   <p className="text-sm font-semibold text-slate-800">Profile photo</p>
                   <p className="mt-1 text-xs text-slate-500">JPG, PNG or WebP, up to 2 MB.</p>
 
-                  <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     <Button type="button" variant="outline" onClick={() => photoInput.current?.click()} className={`h-9 gap-2 text-xs ${outlineBtn}`}>
                       <Camera className="h-4 w-4" aria-hidden="true" />
                       {form.photo_preview ? "Change photo" : "Upload photo"}
@@ -1330,7 +1314,7 @@ function CustomerFormDialog({ ctl }) {
                       <SelectTrigger className={fieldClass} aria-label="Customer type">
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="cu-select">
                         {CUSTOMER_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>{type}</SelectItem>
                         ))}
@@ -1347,7 +1331,7 @@ function CustomerFormDialog({ ctl }) {
                 </div>
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <FormSection icon={MapPin} title="Address" description="Billing or business address.">
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -1374,7 +1358,7 @@ function CustomerFormDialog({ ctl }) {
                 </div>
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <FormSection icon={Wallet} title="Opening balance" description="Amount the customer already owed before you started using this app.">
                 <Field id="cf-opening_balance" label="Opening balance" error={errors.opening_balance} hint="Kept separate from bills created in this app.">
@@ -1388,7 +1372,7 @@ function CustomerFormDialog({ ctl }) {
                 </Field>
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <FormSection icon={FileText} title="Notes" description="Anything worth remembering about this customer.">
                 <div>
@@ -1399,14 +1383,14 @@ function CustomerFormDialog({ ctl }) {
                     placeholder="Add any additional information…"
                     rows={3}
                     maxLength={500}
-                    className="resize-none rounded-xl border-violet-100 bg-white text-sm shadow-none placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
+                    className="resize-none rounded-full border-slate-100 bg-white text-sm shadow-none placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
                   />
                   <p className="mt-1 text-right text-[11px] text-slate-400">{form.notes.length}/500</p>
                 </div>
               </FormSection>
             </div>
 
-            <DialogFooter className="items-center border-t border-[#eae7f4] bg-[#faf9ff] px-5 py-4 sm:justify-between sm:px-7">
+            <DialogFooter className="items-center border-t border-[#e2e5e0] bg-[#f8f9f6] px-5 py-4 sm:justify-between sm:px-7">
               <p className="hidden text-xs text-slate-500 sm:block">
                 {ctl.dirty ? "You have unsaved changes." : "No changes yet."}
               </p>
@@ -1419,7 +1403,7 @@ function CustomerFormDialog({ ctl }) {
                 <Button
                   type="submit"
                   disabled={saving || (Boolean(editing) && !ctl.dirty)}
-                  className={`h-11 flex-1 gap-2 px-6 text-sm font-semibold sm:flex-none ${outlineBtn} disabled:opacity-50`}
+                  className={`cu-primary h-11 flex-1 gap-2 px-6 text-sm font-semibold sm:flex-none ${outlineBtn} disabled:opacity-50`}
                 >
                   {saving ? (
                     <>
@@ -1466,6 +1450,7 @@ function CustomerFormDialog({ ctl }) {
 ================================================== */
 
 function CustomersList({ currentShop }) {
+  const navigate = useNavigate()
   const shopId = currentShop.id
   const today = getLocalDateString()
 
@@ -1789,27 +1774,27 @@ function CustomersList({ currentShop }) {
     return (
       <div className="flex items-center justify-end gap-1">
         {reminder && (
-          <Button asChild variant="outline" size="icon" className="h-8 w-8 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+          <Button asChild variant="outline" size="icon" className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
             <a href={reminder} target="_blank" rel="noopener noreferrer" aria-label={`Send WhatsApp reminder to ${customer.name}`} title="Send WhatsApp reminder">
               <MessageCircle className="h-4 w-4" />
             </a>
           </Button>
         )}
 
-        <Button type="button" variant="outline" size="icon" onClick={() => setQuickView(row)} aria-label={`Quick view of ${customer.name}`} title="Quick view" className="h-8 w-8 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+        <Button type="button" variant="outline" size="icon" onClick={() => setQuickView(row)} aria-label={`Quick view of ${customer.name}`} title="Quick view" className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
           <Eye className="h-4 w-4" />
         </Button>
 
-        <Button type="button" variant="outline" size="icon" onClick={() => customerForm.openEdit(customer)} aria-label={`Edit ${customer.name}`} title="Edit" className="h-8 w-8 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+        <Button type="button" variant="outline" size="icon" onClick={() => customerForm.openEdit(customer)} aria-label={`Edit ${customer.name}`} title="Edit" className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
           <Pencil className="h-4 w-4" />
         </Button>
 
         {row.archived ? (
-          <Button type="button" variant="outline" size="icon" onClick={() => setArchived(row, false)} aria-label={`Restore ${customer.name}`} title="Restore" className="h-8 w-8 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+          <Button type="button" variant="outline" size="icon" onClick={() => setArchived(row, false)} aria-label={`Restore ${customer.name}`} title="Restore" className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
             <ArchiveRestore className="h-4 w-4" />
           </Button>
         ) : (
-          <Button type="button" variant="outline" size="icon" onClick={() => setArchiveTarget(row)} aria-label={`Archive ${customer.name}`} title="Archive" className="h-8 w-8 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+          <Button type="button" variant="outline" size="icon" onClick={() => setArchiveTarget(row)} aria-label={`Archive ${customer.name}`} title="Archive" className="h-8 w-8 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
             <Archive className="h-4 w-4" />
           </Button>
         )}
@@ -1817,7 +1802,7 @@ function CustomersList({ currentShop }) {
           <Trash2 className="h-4 w-4" />
         </Button>
 
-        <Button asChild variant="outline" size="sm" className="ml-1 h-8 gap-1 px-2.5 text-xs font-semibold border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+        <Button asChild variant="outline" size="sm" className="ml-1 h-8 gap-1 px-2.5 text-xs font-semibold border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
           <Link to={`/customers/${customer.id}`}>
             Open <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
@@ -1831,9 +1816,9 @@ function CustomersList({ currentShop }) {
     const reminder = reminderFor(row)
 
     return (
-      <article key={row.customer.id} className="rounded-2xl border border-violet-100/80 bg-white p-4 shadow-[0_3px_12px_rgba(80,65,130,0.05)] transition-shadow hover:shadow-[0_7px_20px_rgba(80,65,130,0.09)]">
+      <article key={row.customer.id} className="cu-customer-card rounded-2xl border bg-white p-4 shadow-none">
         <div className="flex items-start justify-between gap-3">
-          <button type="button" onClick={() => setQuickView(row)} className="flex min-w-0 items-center gap-3 text-left">
+          <button type="button" onClick={() => navigate(`/customers/${customer.id}`)} className="flex min-w-0 items-center gap-3 text-left">
             <Avatar name={customer.name} photo={customer.photo_url} className="h-11 w-11 shrink-0 overflow-hidden rounded-full text-sm" />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-slate-900">{customer.name}</p>
@@ -1846,7 +1831,7 @@ function CustomersList({ currentShop }) {
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="cu-mini-group mt-4 grid grid-cols-2 gap-0">
           <MiniStat label="Bills" value={bills} note={row.lastBill ? `Last ${formatDate(row.lastBill)}` : undefined} />
           <MiniStat label="Outstanding" value={formatCurrency(due)} note={overdue > 0 ? `${formatCurrency(overdue)} overdue` : undefined} tone={due > 0 ? "rose" : "emerald"} />
         </div>
@@ -1858,24 +1843,24 @@ function CustomersList({ currentShop }) {
           </p>
         )}
 
-        <div className="mt-4 flex items-center gap-1.5 border-t border-[#eeecf5] pt-3">
-          <Button asChild className="h-9 flex-1 gap-1 rounded-lg border-violet-200 bg-white text-xs text-slate-700 shadow-sm hover:bg-violet-50">
+        <div className="mt-4 flex items-center gap-1.5 border-t border-[#e2e5e0] pt-3">
+          <Button asChild className="h-9 flex-1 gap-1 rounded-lg border-slate-200 bg-white text-xs text-slate-700 shadow-none hover:bg-slate-50">
             <Link to={`/customers/${customer.id}`}>Open <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" /></Link>
           </Button>
           {reminder && (
-            <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+            <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
               <a href={reminder} target="_blank" rel="noopener noreferrer" aria-label={`Send WhatsApp reminder to ${customer.name}`}><MessageCircle className="h-4 w-4" /></a>
             </Button>
           )}
-          <Button type="button" variant="outline" size="icon" onClick={() => customerForm.openEdit(customer)} aria-label={`Edit ${customer.name}`} className="h-9 w-9 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+          <Button type="button" variant="outline" size="icon" onClick={() => customerForm.openEdit(customer)} aria-label={`Edit ${customer.name}`} className="h-9 w-9 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
             <Pencil className="h-4 w-4" />
           </Button>
           {row.archived ? (
-            <Button type="button" variant="outline" size="icon" onClick={() => setArchived(row, false)} aria-label={`Restore ${customer.name}`} className="h-9 w-9 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+            <Button type="button" variant="outline" size="icon" onClick={() => setArchived(row, false)} aria-label={`Restore ${customer.name}`} className="h-9 w-9 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
               <ArchiveRestore className="h-4 w-4" />
             </Button>
           ) : (
-            <Button type="button" variant="outline" size="icon" onClick={() => setArchiveTarget(row)} aria-label={`Archive ${customer.name}`} className="h-9 w-9 rounded-lg border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50">
+            <Button type="button" variant="outline" size="icon" onClick={() => setArchiveTarget(row)} aria-label={`Archive ${customer.name}`} className="h-9 w-9 rounded-lg border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50">
               <Archive className="h-4 w-4" />
             </Button>
           )}
@@ -1892,7 +1877,7 @@ function CustomersList({ currentShop }) {
   const quickReminder = quickView ? reminderFor(quickView) : null
 
   return (
-    <div className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6">
+    <div className="cu-page min-h-full w-full min-w-0 space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-5 lg:px-6">
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -1901,7 +1886,7 @@ function CustomersList({ currentShop }) {
             <span>Customers</span>
           </nav>
 
-          <h1 className="mt-1 text-[29px] font-bold tracking-tight text-[#171a39] sm:text-[32px]">Customers</h1>
+          <h1 className="mt-1 text-xl font-bold tracking-tight text-[#0f172a] sm:text-2xl">Customers</h1>
           <p className="mt-0.5 text-sm text-slate-600">
             Manage customer accounts, purchases and outstanding balances. Showing{" "}
             <strong className="font-semibold text-slate-800">{periodLabel}</strong>.
@@ -1952,13 +1937,13 @@ function CustomersList({ currentShop }) {
             disabled={refreshing}
             aria-label={refreshing ? "Refreshing customers" : "Refresh customers"}
             title={refreshing ? "Refreshing customers" : "Refresh customers"}
-            className="h-11 min-w-[112px] gap-2 rounded-xl border border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-70"
+            className="h-11 min-w-[112px] gap-2 rounded-xl border border-slate-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-none transition-all hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 disabled:cursor-not-allowed disabled:opacity-70"
           >
             <RefreshCw className={`h-4 w-4 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
             <span>{refreshing ? "Refreshing…" : "Refresh"}</span>
           </Button>
 
-          <Button type="button" variant="outline" onClick={customerForm.openCreate} className={`h-11 gap-2 px-5 font-semibold ${outlineBtn}`}>
+          <Button type="button" variant="outline" onClick={customerForm.openCreate} className={`cu-primary h-11 gap-2 px-5 font-semibold ${outlineBtn}`}>
             <Plus className="h-5 w-5" aria-hidden="true" />
             Add customer
           </Button>
@@ -1967,7 +1952,7 @@ function CustomersList({ currentShop }) {
 
       {loadError && <ErrorBanner message={loadError} onRetry={() => loadCustomers(true)} />}
 
-      <section aria-label="Customer overview" className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <section aria-label="Customer overview" className="cu-financial grid grid-cols-2 gap-0 xl:grid-cols-4">
         <SummaryCard label="Active customers" value={activeRows.length.toLocaleString("en-IN")} detail={`${summary.business} business ${summary.business === 1 ? "customer" : "customers"}`} icon={Users} tone="green" />
         <SummaryCard label="Total outstanding" value={formatCurrency(summary.due)} detail={`${statusCounts.due} ${statusCounts.due === 1 ? "customer owes" : "customers owe"} you`} icon={IndianRupee} tone="pink" />
         <SummaryCard label="Overdue amount" value={formatCurrency(summary.overdue)} detail={`${statusCounts.overdue} ${statusCounts.overdue === 1 ? "customer" : "customers"} past due date`} icon={Clock3} tone="purple" />
@@ -1980,7 +1965,7 @@ function CustomersList({ currentShop }) {
           title={statusFilter === "archived" ? "Archived customers" : "All customers"}
           description={`Showing ${filtered.length} of ${statusFilter === "archived" ? statusCounts.archived : activeRows.length} customers`}
           action={
-            <div className="hidden shrink-0 items-center rounded-xl border border-violet-100 bg-[#f7f5ff] p-1 md:flex" role="group" aria-label="View mode">
+            <div className="hidden shrink-0 items-center rounded-xl border border-slate-100 bg-[#f5f6f3] p-1 md:flex" role="group" aria-label="View mode">
               {[
                 { id: "list", label: "List", icon: List },
                 { id: "cards", label: "Cards", icon: LayoutGrid },
@@ -1988,7 +1973,7 @@ function CustomersList({ currentShop }) {
                 const Icon = mode.icon
                 const active = viewMode === mode.id
                 return (
-                  <Button key={mode.id} type="button" size="sm" variant="ghost" aria-pressed={active} onClick={() => setViewMode(mode.id)} className={`h-8 gap-1.5 rounded-lg px-2.5 text-xs ${active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}>
+                  <Button key={mode.id} type="button" size="sm" variant="ghost" aria-pressed={active} onClick={() => setViewMode(mode.id)} className={`h-8 gap-1.5 rounded-lg px-2.5 text-xs ${active ? "bg-white text-slate-900 shadow-none" : "text-slate-500"}`}>
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {mode.label}
                   </Button>
                 )
@@ -1997,15 +1982,16 @@ function CustomersList({ currentShop }) {
           }
         />
 
-        <div className="space-y-3 border-b border-[#eeecf5] p-4 sm:px-5">
-          <div className="flex flex-col gap-2 lg:flex-row">
+        <div className="space-y-3 border-b border-[#e2e5e0] p-4 sm:px-5">
+          <div className="flex flex-col gap-2">
             <SearchBox value={search} onChange={setSearch} placeholder="Search name, mobile, GSTIN or city" label="Search customers" className="flex-1" />
 
+            <details className="cu-filters"><summary>Filters <ChevronDown className="h-4 w-4" /></summary><div className="mt-3 flex flex-wrap gap-2">
             <Select value={typeFilter} onValueChange={setTypeFilter}>
               <SelectTrigger className={`${fieldClass} w-full lg:w-44`} aria-label="Customer type">
                 <SelectValue placeholder="Customer type" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="cu-select">
                 <SelectItem value="all">All types</SelectItem>
                 {CUSTOMER_TYPES.map((type) => (
                   <SelectItem key={type} value={type}>{type}</SelectItem>
@@ -2017,7 +2003,7 @@ function CustomersList({ currentShop }) {
               <SelectTrigger className={`${fieldClass} w-full lg:w-44`} aria-label="Sort customers">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="cu-select">
                 {SORT_OPTIONS.map((option) => (
                   <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>
                 ))}
@@ -2037,6 +2023,7 @@ function CustomersList({ currentShop }) {
                 Clear filters
               </button>
             )}
+          </div></details>
           </div>
         </div>
 
@@ -2061,7 +2048,7 @@ function CustomersList({ currentShop }) {
               hasFilters ? (
                 <Button variant="outline" className={`mt-4 gap-2 px-4 ${outlineBtn}`} onClick={clearFilters}>Clear filters</Button>
               ) : allCustomers.length === 0 ? (
-                <Button type="button" variant="outline" onClick={customerForm.openCreate} className={`mt-4 gap-2 px-4 font-semibold ${outlineBtn}`}>
+                <Button type="button" variant="outline" onClick={customerForm.openCreate} className={`cu-primary mt-4 gap-2 px-4 font-semibold ${outlineBtn}`}>
                   <Plus className="h-4 w-4" aria-hidden="true" /> Add customer
                 </Button>
               ) : null
@@ -2075,7 +2062,7 @@ function CustomersList({ currentShop }) {
                 <table className="w-full min-w-[900px] text-left">
                   <caption className="sr-only">Customers</caption>
                   <thead>
-                    <tr className="bg-[#f5f3fc] text-[11px] font-semibold text-slate-600">
+                    <tr className="bg-[#f1f4ef] text-[11px] font-semibold text-slate-600">
                       <th scope="col" className="rounded-l-xl px-3 py-3">Customer</th>
                       <th scope="col" className="px-3 py-3">Contact</th>
                       <th scope="col" className="px-3 py-3">Type</th>
@@ -2088,9 +2075,9 @@ function CustomersList({ currentShop }) {
                     {pageInfo.items.map((row) => {
                       const { customer, due, overdue, bills } = row
                       return (
-                        <tr key={customer.id} className="border-b border-[#eeecf5] transition-colors last:border-0 hover:bg-[#f9f8ff]">
+                        <tr key={customer.id} className="border-b border-[#e2e5e0] transition-colors last:border-0 hover:bg-[#f5f6f3]">
                           <td className="px-3 py-3">
-                            <button type="button" onClick={() => setQuickView(row)} className="flex items-center gap-2.5 text-left">
+                            <button type="button" onClick={() => navigate(`/customers/${customer.id}`)} className="flex items-center gap-2.5 text-left">
                               <Avatar name={customer.name} photo={customer.photo_url} className="h-9 w-9 shrink-0 overflow-hidden rounded-full text-xs" />
                               <div className="min-w-0">
                                 <p className="max-w-[190px] truncate text-[13px] font-bold text-slate-800 hover:text-emerald-700">{customer.name}</p>
@@ -2115,7 +2102,7 @@ function CustomersList({ currentShop }) {
                           <td className="px-3 py-3 text-right">
                             <p className={`text-xs font-bold tabular-nums ${due > 0 ? "text-rose-600" : "text-emerald-700"}`}>{formatCurrency(due)}</p>
                             {overdue > 0 && <p className="mt-0.5 text-[11px] font-semibold text-rose-500">{formatCurrency(overdue)} overdue</p>}
-                            {row.advance > 0 && <p className="mt-0.5 text-[11px] text-violet-600">{formatCurrency(row.advance)} advance</p>}
+                            {row.advance > 0 && <p className="mt-0.5 text-[11px] text-slate-600">{formatCurrency(row.advance)} advance</p>}
                           </td>
                           <td className="px-3 py-3">{renderRowActions(row)}</td>
                         </tr>
@@ -2142,20 +2129,20 @@ function CustomersList({ currentShop }) {
 
       {/* QUICK VIEW */}
       <Dialog open={Boolean(quickView)} onOpenChange={(open) => !open && setQuickView(null)}>
-        <DialogContent className="max-h-[92vh] gap-0 overflow-hidden rounded-[24px] border border-violet-100 bg-white p-0 shadow-[0_24px_70px_rgba(39,31,79,0.22)] sm:max-w-[680px]">
+        <DialogContent className="cu-dialog cu-quick-dialog max-h-[92vh] gap-0 overflow-hidden rounded-[24px] border border-slate-100 bg-white p-0 shadow-none sm:max-w-[680px]">
           {quickView && (
             <>
-              <div className="relative overflow-hidden border-b border-violet-100 bg-[#f7f5ff] px-5 py-6 sm:px-7">
-                <div className="absolute -right-10 -top-14 h-44 w-44 rounded-full bg-emerald-100/50 blur-2xl" aria-hidden="true" />
-                <div className="relative flex flex-col items-center gap-4 sm:flex-row">
-                  <Avatar name={quickView.customer.name} photo={quickView.customer.photo_url} className="h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-white text-2xl shadow-[0_5px_18px_rgba(80,65,130,0.13)]" />
+              <div className="relative overflow-hidden border-b border-slate-100 bg-[#f5f6f3] px-5 py-6 sm:px-7">
+                
+                <div className="relative flex items-center gap-3 pr-7">
+                  <Avatar name={quickView.customer.name} photo={quickView.customer.photo_url} className="h-14 w-14 sm:h-16 sm:w-16 shrink-0 overflow-hidden rounded-full text-lg shadow-none" />
 
-                  <div className="min-w-0 flex-1 text-center sm:text-left">
-                    <DialogTitle className="break-words text-xl font-extrabold tracking-tight text-[#171a39] sm:text-2xl">{quickView.customer.name}</DialogTitle>
+                  <div className="min-w-0 flex-1 text-left">
+                    <DialogTitle className="break-words text-xl font-extrabold tracking-tight text-[#0f172a] sm:text-2xl">{quickView.customer.name}</DialogTitle>
                     <DialogDescription className="mt-1 text-sm text-slate-500">
                       {quickView.customer.created_at ? `Customer since ${formatDate(quickView.customer.created_at.split("T")[0])}` : "Customer profile"}
                     </DialogDescription>
-                    <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                    <div className="mt-2 flex flex-wrap gap-2">
                       <TypePill>{quickView.customer.customer_type || "Individual"}</TypePill>
                       {quickView.archived && <TypePill tone="slate">Archived</TypePill>}
                       {quickView.overdue > 0 && <StatusPill status="overdue" />}
@@ -2164,8 +2151,8 @@ function CustomersList({ currentShop }) {
                 </div>
               </div>
 
-              <div className="max-h-[48vh] space-y-5 overflow-y-auto px-5 py-5 sm:px-7">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="cu-quick-body min-h-0 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
+                <div className="cu-mini-group cu-quick-metrics grid grid-cols-2 gap-0 sm:grid-cols-4">
                   <MiniStat label="Outstanding" value={formatCurrency(quickView.due)} tone={quickView.due > 0 ? "rose" : "emerald"} />
                   <MiniStat label="Total billed" value={formatCurrency(quickView.billed)} note={`${quickView.bills} ${quickView.bills === 1 ? "bill" : "bills"}`} />
                   <MiniStat label="Advance held" value={formatCurrency(quickView.advance)} />
@@ -2186,7 +2173,7 @@ function CustomersList({ currentShop }) {
                 </div>
               </div>
 
-              <DialogFooter className="flex-col gap-2 border-t border-[#eeecf5] bg-[#faf9ff] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-0 sm:px-7">
+              <DialogFooter className="flex-col gap-2 border-t border-[#e2e5e0] bg-[#f8f9f6] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:space-x-0 sm:px-7">
                 <Button type="button" variant="outline" onClick={() => setQuickView(null)} className={`h-10 gap-2 px-5 ${outlineBtn}`}>Close</Button>
 
                 <div className="flex flex-wrap gap-2">
@@ -2240,7 +2227,7 @@ function CustomersList({ currentShop }) {
         loading={busy}
         onConfirm={() => { setDeleteName(""); setDeleteStage("confirm") }}
       >
-        <div className="grid grid-cols-2 gap-2 text-left">
+        <div className="cu-mini-group grid grid-cols-2 gap-0 text-left">
           <MiniStat label="Bills" value={deleteTarget?.bills ?? 0} />
           <MiniStat label="Outstanding" value={formatCurrency(deleteTarget?.due || 0)} tone={(deleteTarget?.due || 0) > 0 ? "rose" : "emerald"} />
           <MiniStat label="Advance held" value={formatCurrency(deleteTarget?.advance || 0)} />
@@ -2659,9 +2646,9 @@ function CustomerDetails({ currentShop, customerId }) {
 
   if (!customer) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 bg-white/80 p-8 text-center">
+      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white/80 p-8 text-center">
         <div className="max-w-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-600">
             <UserRound className="h-7 w-7" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-lg font-bold text-slate-900">{loadError ? "Could not load customer" : "Customer not found"}</h2>
@@ -2699,10 +2686,10 @@ function CustomerDetails({ currentShop, customerId }) {
   /* ---------- render ---------- */
 
   return (
-    <div className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6">
+    <div className="cu-page min-h-full w-full min-w-0 space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-5 lg:px-6">
       <header className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
         <div className="flex min-w-0 items-center gap-4">
-          <Button asChild variant="outline" size="icon" aria-label="Back to customers" className="h-11 w-11 shrink-0 rounded-xl border-violet-200 bg-white/90 shadow-sm hover:bg-violet-50">
+          <Button asChild variant="outline" size="icon" aria-label="Back to customers" className="h-11 w-11 shrink-0 rounded-full border-slate-200 bg-white/90 shadow-none hover:bg-slate-50">
             <Link to="/customers"><ArrowLeft className="h-4 w-4" /></Link>
           </Button>
 
@@ -2718,7 +2705,7 @@ function CustomerDetails({ currentShop, customerId }) {
             </nav>
 
             <div className="mt-1 flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-[26px] font-bold tracking-tight text-[#171a39] sm:text-[30px]">{customer.name}</h1>
+              <h1 className="truncate text-[26px] font-bold tracking-tight text-[#0f172a] sm:text-[30px]">{customer.name}</h1>
               <TypePill>{customer.customer_type || "Individual"}</TypePill>
               {archived && <TypePill tone="slate">Archived</TypePill>}
             </div>
@@ -2779,16 +2766,16 @@ function CustomerDetails({ currentShop, customerId }) {
 
       {loadError && <ErrorBanner message={loadError} onRetry={() => loadDetails(true)} />}
 
-      <section aria-label="Financial overview" className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <section aria-label="Financial overview" className="cu-financial grid grid-cols-2 gap-0 xl:grid-cols-4">
         <SummaryCard label={`Billed (${shortLabel})`} value={formatCurrency(calc.periodBilled)} detail={`${calc.periodBills.length} ${calc.periodBills.length === 1 ? "bill" : "bills"} created`} icon={Wallet} tone="green" />
         <SummaryCard label={`Received (${shortLabel})`} value={formatCurrency(calc.periodReceived)} detail={calc.periodRefunded > 0 ? `After ${formatCurrency(calc.periodRefunded)} refunds` : "Recorded against bills"} icon={ArrowDownLeft} tone="blue" />
-        <SummaryCard label="Outstanding dues" value={formatCurrency(calc.totalOutstanding)} detail={calc.openingBalance > 0 ? `Incl. ${formatCurrency(calc.openingBalance)} opening balance` : `${calc.unpaidBills.length} ${calc.unpaidBills.length === 1 ? "bill" : "bills"} unpaid`} icon={IndianRupee} tone="pink" valueClass={calc.totalOutstanding > 0 ? "text-rose-600" : "text-[#151934]"} />
+        <SummaryCard label="Outstanding dues" value={formatCurrency(calc.totalOutstanding)} detail={calc.openingBalance > 0 ? `Incl. ${formatCurrency(calc.openingBalance)} opening balance` : `${calc.unpaidBills.length} ${calc.unpaidBills.length === 1 ? "bill" : "bills"} unpaid`} icon={IndianRupee} tone="pink" valueClass={calc.totalOutstanding > 0 ? "text-rose-600" : "text-[#0f172a]"} />
         <SummaryCard label="Advance balance" value={formatCurrency(calc.availableAdvance)} detail={`${formatCurrency(calc.totalAdvanceReceived)} received in total`} icon={Layers} tone="purple" />
       </section>
 
       <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.65fr_1fr]">
         <div className="min-w-0 space-y-4">
-          <div role="tablist" aria-label="Customer records" className="flex gap-1.5 overflow-x-auto rounded-2xl border border-white/80 bg-white/75 p-1.5 shadow-[0_3px_12px_rgba(80,65,130,0.06)]">
+          <div role="tablist" aria-label="Customer records" className="flex gap-1.5 overflow-x-auto rounded-2xl border border-white/80 bg-white/75 p-1.5 shadow-none">
             {DETAIL_TABS.map((tab) => {
               const Icon = tab.icon
               const active = activeTab === tab.id
@@ -2801,14 +2788,14 @@ function CustomerDetails({ currentShop, customerId }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 ${
-                    active ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:bg-violet-50 hover:text-slate-900"
+                  className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40 ${
+                    active ? "bg-white text-slate-900 shadow-none" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                   }`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {tab.label}
                   {count !== undefined && (
-                    <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">{count}</span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">{count}</span>
                   )}
                 </button>
               )
@@ -2829,7 +2816,7 @@ function CustomerDetails({ currentShop, customerId }) {
                 }
               />
 
-              <div className="space-y-3 border-b border-[#eeecf5] p-4 sm:px-5">
+              <div className="space-y-3 border-b border-[#e2e5e0] p-4 sm:px-5">
                 <SearchBox value={search} onChange={setSearch} placeholder="Search bill number" label="Search bill number" />
                 <div role="group" aria-label="Filter bills" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                   {BILL_FILTERS.map((filter) => (
@@ -2853,7 +2840,7 @@ function CustomerDetails({ currentShop, customerId }) {
                 />
               ) : (
                 <>
-                  <div className="divide-y divide-[#eeecf5]">
+                  <div className="divide-y divide-[#e2e5e0]">
                     {billsPage.items.map((bill) => {
                       const status = getPaymentStatus(bill)
                       const isExpanded = expandedBill === bill.id
@@ -2869,11 +2856,11 @@ function CustomerDetails({ currentShop, customerId }) {
                             type="button"
                             aria-expanded={isExpanded}
                             onClick={() => toggleBill(bill.id)}
-                            className="w-full p-4 text-left transition-colors hover:bg-[#f9f8ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600 sm:px-5"
+                            className="w-full p-4 text-left transition-colors hover:bg-[#f5f6f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600 sm:px-5"
                           >
                             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                               <div className="flex min-w-0 items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700">
                                   <FileText className="h-5 w-5" aria-hidden="true" />
                                 </div>
 
@@ -2912,7 +2899,7 @@ function CustomerDetails({ currentShop, customerId }) {
                           </button>
 
                           {isExpanded && (
-                            <div className="space-y-4 border-t border-[#eeecf5] bg-[#faf9ff] p-4 sm:p-5">
+                            <div className="space-y-4 border-t border-[#e2e5e0] bg-[#f8f9f6] p-4 sm:p-5">
                               <div>
                                 <h3 className="mb-2.5 text-sm font-bold text-slate-800">Purchased items</h3>
 
@@ -2922,15 +2909,15 @@ function CustomerDetails({ currentShop, customerId }) {
                                     <Skeleton className="h-10 w-full" />
                                   </div>
                                 ) : items.length === 0 ? (
-                                  <p className="rounded-xl border border-dashed border-violet-200 bg-white px-4 py-4 text-xs text-slate-500">
+                                  <p className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-4 text-xs text-slate-500">
                                     No item details for this bill{bill.attachment_url ? ". See the attached offline bill below." : "."}
                                   </p>
                                 ) : (
-                                  <div className="overflow-x-auto rounded-xl border border-[#ece9f5] bg-white">
+                                  <div className="overflow-x-auto rounded-xl border border-[#e2e5e0] bg-white">
                                     <table className="w-full min-w-[560px] text-left">
                                       <caption className="sr-only">Items in {bill.bill_number}</caption>
                                       <thead>
-                                        <tr className="bg-[#f5f3fc] text-[11px] font-semibold text-slate-600">
+                                        <tr className="bg-[#f1f4ef] text-[11px] font-semibold text-slate-600">
                                           <th scope="col" className="px-4 py-2.5">Item</th>
                                           <th scope="col" className="px-4 py-2.5">Qty</th>
                                           <th scope="col" className="px-4 py-2.5 text-right">Rate</th>
@@ -2938,7 +2925,7 @@ function CustomerDetails({ currentShop, customerId }) {
                                           <th scope="col" className="px-4 py-2.5 text-right">Amount</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-[#eeecf5]">
+                                      <tbody className="divide-y divide-[#e2e5e0]">
                                         {items.map((item) => (
                                           <tr key={item.id}>
                                             <td className="px-4 py-3">
@@ -2958,25 +2945,25 @@ function CustomerDetails({ currentShop, customerId }) {
                               </div>
 
                               <div className="grid gap-3 sm:grid-cols-2">
-                                <div className="rounded-2xl border border-[#ece9f5] bg-white p-4">
+                                <div className="rounded-2xl border border-[#e2e5e0] bg-white p-4">
                                   <h3 className="mb-3 text-sm font-bold text-slate-800">Bill summary</h3>
                                   <div className="space-y-2.5">
                                     <KeyValue label="Subtotal" value={formatCurrency(bill.subtotal)} />
                                     <KeyValue label="Discount" value={`-${formatCurrency(bill.discount_amount)}`} />
                                     <KeyValue label="GST" value={formatCurrency(bill.total_gst)} />
                                     {num(bill.round_off) !== 0 && <KeyValue label="Round off" value={formatCurrency(bill.round_off)} />}
-                                    <div className="border-t border-[#eeecf5] pt-2.5">
+                                    <div className="border-t border-[#e2e5e0] pt-2.5">
                                       <KeyValue strong label="Grand total" value={formatCurrency(bill.grand_total)} />
                                     </div>
                                   </div>
                                 </div>
 
-                                <div className="rounded-2xl border border-[#ece9f5] bg-white p-4">
+                                <div className="rounded-2xl border border-[#e2e5e0] bg-white p-4">
                                   <h3 className="mb-3 text-sm font-bold text-slate-800">Payment breakdown</h3>
                                   <div className="space-y-2.5">
                                     <KeyValue label="Direct payments" value={formatCurrency(bill.amount_paid)} valueClass="text-emerald-700" />
                                     <KeyValue label="Advance adjusted" value={formatCurrency(bill.advance_adjusted)} valueClass="text-emerald-700" />
-                                    <div className="border-t border-[#eeecf5] pt-2.5">
+                                    <div className="border-t border-[#e2e5e0] pt-2.5">
                                       <KeyValue strong label="Remaining due" value={formatCurrency(bill.amount_due)} valueClass={due > 0 ? "text-rose-600" : "text-slate-800"} />
                                     </div>
                                   </div>
@@ -2984,9 +2971,9 @@ function CustomerDetails({ currentShop, customerId }) {
                               </div>
 
                               {billPayments.length > 0 && (
-                                <div className="rounded-2xl border border-[#ece9f5] bg-white p-4">
+                                <div className="rounded-2xl border border-[#e2e5e0] bg-white p-4">
                                   <h3 className="mb-3 text-sm font-bold text-slate-800">Payment records</h3>
-                                  <ul className="divide-y divide-[#eeecf5]">
+                                  <ul className="divide-y divide-[#e2e5e0]">
                                     {billPayments.map((payment) => (
                                       <li key={payment.id} className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0">
                                         <div>
@@ -3003,7 +2990,7 @@ function CustomerDetails({ currentShop, customerId }) {
                               )}
 
                               {bill.notes && (
-                                <p className="rounded-xl border border-violet-100 bg-white px-4 py-3 text-xs leading-5 text-slate-600">
+                                <p className="rounded-xl border border-slate-100 bg-white px-4 py-3 text-xs leading-5 text-slate-600">
                                   <span className="font-bold text-slate-800">Note: </span>{bill.notes}
                                 </p>
                               )}
@@ -3039,13 +3026,13 @@ function CustomerDetails({ currentShop, customerId }) {
                 <EmptyState icon={CreditCard} title="No payments in this period" description="Payments will appear here after they are recorded." />
               ) : (
                 <>
-                  <ul className="divide-y divide-[#eeecf5]">
+                  <ul className="divide-y divide-[#e2e5e0]">
                     {paymentsPage.items.map((payment) => {
                       const relatedBill = bills.find((bill) => bill.id === payment.bill_id)
                       const refund = Boolean(payment.is_refund)
 
                       return (
-                        <li key={payment.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-[#f9f8ff] sm:px-5">
+                        <li key={payment.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 transition-colors hover:bg-[#f5f6f3] sm:px-5">
                           <div className="flex min-w-0 items-center gap-3">
                             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${refund ? "bg-rose-50 text-rose-600" : "bg-emerald-50 text-emerald-700"}`}>
                               <ArrowDownLeft className={`h-5 w-5 ${refund ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -3053,7 +3040,7 @@ function CustomerDetails({ currentShop, customerId }) {
                             <div className="min-w-0">
                               <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900">
                                 {payment.payment_mode || "Payment"}
-                                {payment.is_advance && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">Advance</span>}
+                                {payment.is_advance && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700">Advance</span>}
                               </p>
                               <p className="mt-0.5 text-xs text-slate-500">
                                 {payment.payment_date ? formatDate(payment.payment_date) : "—"} ·{" "}
@@ -3087,7 +3074,7 @@ function CustomerDetails({ currentShop, customerId }) {
                 <EmptyState icon={Wallet} title="No advance records" description="No advance payments were recorded in this period." />
               ) : (
                 <>
-                  <ul className="divide-y divide-[#eeecf5]">
+                  <ul className="divide-y divide-[#e2e5e0]">
                     {advancesPage.items.map((advance) => {
                       const original = num(advance.amount)
                       const remaining = num(advance.remaining_amount)
@@ -3106,14 +3093,14 @@ function CustomerDetails({ currentShop, customerId }) {
                             </span>
                           </div>
 
-                          <div className="mt-4 grid grid-cols-3 gap-3">
+                          <div className="cu-mini-group mt-4 grid grid-cols-3 gap-0">
                             <MiniStat label="Received" value={formatCurrency(original)} />
                             <MiniStat label="Adjusted" value={formatCurrency(adjusted)} />
                             <MiniStat label="Remaining" value={formatCurrency(remaining)} tone="emerald" />
                           </div>
 
                           <div className="mt-3 h-2 overflow-hidden rounded-full bg-emerald-100" role="progressbar" aria-label="Advance used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={usedPercent}>
-                            <div className="h-full rounded-full bg-violet-500 transition-all duration-500" style={{ width: `${usedPercent}%` }} />
+                            <div className="h-full rounded-full bg-slate-500 transition-all duration-500" style={{ width: `${usedPercent}%` }} />
                           </div>
                           <p className="mt-1.5 text-[11px] text-slate-500">{usedPercent}% used</p>
 
@@ -3146,7 +3133,7 @@ function CustomerDetails({ currentShop, customerId }) {
                 <EmptyState icon={History} title="No account activity" description="Nothing was recorded in this period." />
               ) : (
                 <>
-                  <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3 sm:px-5">
+                  <div className="cu-mini-group grid grid-cols-1 gap-0 p-4 sm:grid-cols-3 sm:px-5">
                     <MiniStat label="Total debit" value={formatCurrency(statement.totalDebit)} />
                     <MiniStat label="Total credit" value={formatCurrency(statement.totalCredit)} tone="emerald" />
                     <MiniStat label={statement.closing >= 0 ? "Closing balance (owes)" : "Closing balance (credit)"} value={formatCurrency(Math.abs(statement.closing))} tone={statement.closing > 0 ? "rose" : "emerald"} />
@@ -3156,7 +3143,7 @@ function CustomerDetails({ currentShop, customerId }) {
                     <table className="w-full min-w-[680px] text-left">
                       <caption className="sr-only">Account statement</caption>
                       <thead>
-                        <tr className="bg-[#f5f3fc] text-[11px] font-semibold text-slate-600">
+                        <tr className="bg-[#f1f4ef] text-[11px] font-semibold text-slate-600">
                           <th scope="col" className="rounded-l-xl px-3 py-3">Date</th>
                           <th scope="col" className="px-3 py-3">Description</th>
                           <th scope="col" className="px-3 py-3 text-right">Debit</th>
@@ -3166,7 +3153,7 @@ function CustomerDetails({ currentShop, customerId }) {
                       </thead>
                       <tbody>
                         {statementPage.items.map((row) => (
-                          <tr key={row.id} className={`border-b border-[#eeecf5] transition-colors last:border-0 hover:bg-[#f9f8ff] ${row.type === "bf" ? "bg-violet-50/50" : ""}`}>
+                          <tr key={row.id} className={`border-b border-[#e2e5e0] transition-colors last:border-0 hover:bg-[#f5f6f3] ${row.type === "bf" ? "bg-slate-50/50" : ""}`}>
                             <td className="whitespace-nowrap px-3 py-3 text-xs text-slate-600">{row.date ? formatDate(row.date) : "—"}</td>
                             <td className="px-3 py-3">
                               <p className="text-xs font-bold text-slate-800">{row.description}</p>
@@ -3186,7 +3173,7 @@ function CustomerDetails({ currentShop, customerId }) {
 
                   <Pagination info={statementPage} onChange={setPage} noun="rows" />
 
-                  <p className="border-t border-[#eeecf5] px-5 py-3 text-[11px] leading-4 text-slate-500">
+                  <p className="border-t border-[#e2e5e0] px-5 py-3 text-[11px] leading-4 text-slate-500">
                     Dr means the customer owes you. Cr means you owe the customer (advance or refund due).
                   </p>
                 </>
@@ -3220,18 +3207,18 @@ function CustomerDetails({ currentShop, customerId }) {
           <Card className={cardClass}>
             <SectionHeader icon={Clock3} title="Due overview" description="Pending payment deadlines. Always current." />
             <CardContent className="space-y-4 p-5">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="cu-mini-group grid grid-cols-2 gap-0">
                 <MiniStat label="Overdue" value={formatCurrency(calc.overdueAmount)} note={calc.overdueBills.length > 0 ? `${calc.overdueBills.length} ${calc.overdueBills.length === 1 ? "bill" : "bills"} · oldest ${calc.oldestOverdueDays}d` : "Nothing overdue"} tone={calc.overdueAmount > 0 ? "rose" : "slate"} />
                 <MiniStat label="Due today" value={formatCurrency(calc.dueTodayAmount)} note={`${calc.dueTodayBills.length} ${calc.dueTodayBills.length === 1 ? "bill" : "bills"}`} tone={calc.dueTodayAmount > 0 ? "amber" : "slate"} />
               </div>
 
-              <div className="space-y-2.5 border-t border-[#eeecf5] pt-3">
+              <div className="space-y-2.5 border-t border-[#e2e5e0] pt-3">
                 <KeyValue label="Pending bills" value={calc.unpaidBills.length} valueClass="text-slate-900" />
                 <KeyValue label="Pending on bills" value={formatCurrency(calc.billDue)} />
                 <KeyValue label="Opening balance" value={formatCurrency(calc.openingBalance)} />
                 <KeyValue label="Total outstanding" value={formatCurrency(calc.totalOutstanding)} valueClass={calc.totalOutstanding > 0 ? "text-rose-600" : "text-slate-800"} />
-                <KeyValue label="Less: advance held" value={`-${formatCurrency(calc.availableAdvance)}`} valueClass="text-violet-700" />
-                <div className="border-t border-[#eeecf5] pt-2.5">
+                <KeyValue label="Less: advance held" value={`-${formatCurrency(calc.availableAdvance)}`} valueClass="text-slate-700" />
+                <div className="border-t border-[#e2e5e0] pt-2.5">
                   <KeyValue strong label={calc.netPosition >= 0 ? "Net receivable" : "Net payable"} value={formatCurrency(Math.abs(calc.netPosition))} valueClass={calc.netPosition > 0 ? "text-rose-600" : "text-emerald-700"} />
                 </div>
               </div>
@@ -3248,7 +3235,7 @@ function CustomerDetails({ currentShop, customerId }) {
                     <p className="mt-2 text-[28px] font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">{calc.collectionRate}%</p>
                     <p className="mt-1.5 text-xs text-slate-600">{formatCurrency(calc.periodCollected)} of {formatCurrency(calc.periodBilled)}</p>
                   </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm"><Wallet className="h-5 w-5" aria-hidden="true" /></div>
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-none"><Wallet className="h-5 w-5" aria-hidden="true" /></div>
                 </div>
 
                 <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-rose-100" role="progressbar" aria-label="Collection rate" aria-valuemin={0} aria-valuemax={100} aria-valuenow={calc.collectionRate}>
@@ -3270,7 +3257,7 @@ function CustomerDetails({ currentShop, customerId }) {
             <CardContent className="space-y-4 p-5">
               <p className="whitespace-pre-wrap text-sm leading-6 text-slate-600">{customer.notes || "No additional notes."}</p>
 
-              <div className="border-t border-[#eeecf5] pt-4">
+              <div className="border-t border-[#e2e5e0] pt-4">
                 {archived ? (
                   <Button type="button" variant="outline" onClick={() => setArchived(false)} disabled={archiving} className={`h-10 w-full gap-2 px-4 ${outlineBtn}`}>
                     {archiving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArchiveRestore className="h-4 w-4" aria-hidden="true" />}
@@ -3330,7 +3317,7 @@ function CustomerDetails({ currentShop, customerId }) {
         confirmLabel="Continue"
         onConfirm={() => { setDeleteName(""); setDeleteStage("confirm") }}
       >
-        <div className="grid grid-cols-2 gap-2 text-left">
+        <div className="cu-mini-group grid grid-cols-2 gap-0 text-left">
           <MiniStat label="Bills" value={bills.length} />
           <MiniStat label="Payments" value={payments.length} />
           <MiniStat label="Advances" value={advances.length} />
@@ -3370,8 +3357,40 @@ export default function Customers() {
   }
 
   if (customerId) {
-    return <CustomerDetails key={customerId} currentShop={currentShop} customerId={customerId} />
+    return <><style>{`
+.cu-page,.cu-dialog{color:#0f172a}.cu-page{background:#f5f6f3}.cu-page [data-slot=card],.cu-page article{background:white;border:1px solid #e2e5e0;box-shadow:none;border-radius:16px}.cu-page button,.cu-page a[class*=rounded],.cu-dialog button,.cu-dialog [role=combobox]{border-radius:999px!important;box-shadow:none!important}.cu-page button svg,.cu-dialog button svg{flex-shrink:0}.cu-page input:not([type=file]),.cu-dialog input:not([type=file]),.cu-page [role=combobox]{border-radius:999px!important;box-shadow:none!important;min-height:42px}.cu-primary{background:#607b36!important;color:white!important;border-color:#607b36!important}.cu-primary:hover{background:#4c632a!important}.cu-financial{border:1px solid #e2e5e0;background:white;border-radius:20px;overflow:hidden}.cu-stat{padding:16px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #e2e5e0;border-bottom:1px solid #e2e5e0}.cu-stat:nth-child(2n){border-right:0}.cu-stat:nth-last-child(-n+2){border-bottom:0}.cu-value{font-size:clamp(15px,1.8vw,26px);font-weight:650;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}.cu-filters summary{display:flex;align-items:center;gap:8px;cursor:pointer;width:max-content;border:1px solid #e2e5e0;border-radius:999px;padding:10px 16px;font-size:13px}.cu-filters summary::-webkit-details-marker{display:none}.cu-page button[aria-pressed=true]{background:#e8eddf;color:#43592b;border-color:#d1dbc4}.cu-dialog{width:calc(100% - 24px)!important;max-height:92dvh!important;border-radius:20px!important;overflow:auto;overscroll-behavior:contain}.cu-select{z-index:100;max-height:50vh}.cu-page tbody tr:hover>td{background:#f1f4ef}.cu-page a:hover{text-decoration:none}
+@media(min-width:1280px){.cu-stat{border-bottom:0;border-right:1px solid #e2e5e0!important}.cu-stat:last-child{border-right:0!important}}
+@media(max-width:639px){.cu-page{padding:8px!important}.cu-stat{padding:12px 9px}.cu-stat>div{font-size:12px}.cu-value{font-size:clamp(13px,4vw,19px)}.cu-note,.cu-page footer,.cu-page header>div:first-child>p{display:none}.cu-page article{padding:12px}.cu-page article button,.cu-page article a{flex-shrink:0}.cu-page article>div:last-child{flex-wrap:wrap}.cu-page header>div:last-child{gap:6px}.cu-page header>div:last-child>button{flex:1 1 auto}.cu-page header .cu-primary{flex-basis:100%!important}}
+html.dark .cu-page{background:#171a19!important;color:#e5e7eb}html.dark .cu-dialog,html.dark .cu-select,html.dark .cu-financial,html.dark .cu-page article,html.dark .cu-page [data-slot=card]{background:#222624!important;color:#e5e7eb;border-color:#373d39!important}html.dark :is(.cu-page,.cu-dialog) :is([class*="bg-white"],[class*="bg-[#f"],[class~="bg-slate-50"],[class~="bg-slate-100"]){background:#222624!important}html.dark :is(.cu-page,.cu-dialog) :is([class~="text-slate-900"],[class~="text-slate-800"],[class~="text-slate-700"],[class~="text-[#0f172a]"]){color:#e5e7eb!important}html.dark :is(.cu-page,.cu-dialog) :is([class~="text-slate-600"],[class~="text-slate-500"],[class~="text-slate-400"]){color:#aeb8b1!important}html.dark :is(.cu-page,.cu-dialog) [class*=border-],html.dark .cu-stat,html.dark .cu-filters summary{border-color:#373d39!important}html.dark .cu-page tbody tr:hover>td,html.dark .cu-page button[aria-pressed=true]{background:#26382c!important;color:#b6dec0!important}html.dark :is(.cu-page,.cu-dialog) [class~="text-rose-600"]{color:#fda4af!important}html.dark :is(.cu-page,.cu-dialog) [class~="text-emerald-700"]{color:#86d5a5!important}html.dark .cu-primary{background:#607b36!important;color:white!important}
+
+.cu-mini-group{border:1px solid #e2e5e0;border-radius:16px;overflow:hidden;background:#fff;gap:0!important;display:grid}
+.cu-mini{min-width:0;padding:12px;border:0;box-shadow:inset -1px -1px #e2e5e0;color:#475569}
+.cu-mini-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;line-height:1.4}.cu-mini-line svg{flex:none;color:#607b36}.cu-mini-line strong{margin-left:auto;color:#0f172a;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.cu-mini-rose strong,.cu-mini-rose svg{color:#a83d35}.cu-mini-emerald strong,.cu-mini-emerald svg{color:#08785a}.cu-mini-amber strong,.cu-mini-amber svg{color:#a16207}.cu-mini-note{font-size:11px;margin:5px 0 0 23px;color:#64748b}.cu-customer-card .cu-mini-group{border-radius:999px}.cu-customer-card .cu-mini{padding:12px 14px}.cu-customer-card .cu-mini:last-child{box-shadow:none}.cu-customer-card .cu-mini:first-child{box-shadow:inset -1px 0 #e2e5e0}.cu-customer-card button[aria-label],.cu-customer-card a[aria-label]{width:38px;height:38px;min-width:38px;padding:0}.cu-customer-card>div:last-child>a:first-child{border:1px solid #e2e5e0}.cu-search input{padding-left:44px!important;padding-right:40px!important}.cu-search>svg{pointer-events:none;z-index:1}
+.cu-dialog{border:1px solid #e2e5e0!important;box-shadow:0 16px 48px #0002!important}.cu-form-dialog{display:flex!important;flex-direction:column;overflow:hidden!important}.cu-form-dialog>div:first-child{flex-shrink:0}.cu-form-dialog form{min-height:0;flex:1;max-height:none!important}.cu-form-dialog form>div:first-child{min-height:0;overflow-y:auto;overscroll-behavior:contain}.cu-form-dialog form>div:last-child{flex-shrink:0}.cu-dialog input:not([type=file]),.cu-dialog [role=combobox]{width:100%;min-width:0}.cu-dialog textarea{border-radius:14px}.cu-dialog>button:last-child{border-radius:50%!important}.cu-select{border-radius:14px;max-width:calc(100vw - 32px);overflow-y:auto}
+html.dark .cu-mini-group{background:#222624;border-color:#373d39}html.dark .cu-mini{color:#aeb8b1;box-shadow:inset -1px -1px #373d39}html.dark .cu-customer-card .cu-mini:first-child{box-shadow:inset -1px 0 #373d39}html.dark .cu-mini-line strong{color:#e5e7eb}html.dark .cu-mini-rose strong,html.dark .cu-mini-rose svg{color:#fda4af}html.dark .cu-mini-emerald strong,html.dark .cu-mini-emerald svg{color:#86d5a5}html.dark .cu-mini-amber strong{color:#fcd34d}html.dark .cu-mini-note{color:#aeb8b1}html.dark .cu-dialog{border-color:#373d39!important}html.dark .cu-dialog input,html.dark .cu-dialog textarea,html.dark .cu-dialog [role=combobox]{background:#171a19!important;color:#e5e7eb!important;border-color:#373d39!important}
+@media(max-width:639px){.cu-customer-card .cu-mini-group{border-radius:14px}.cu-customer-card .cu-mini{padding:10px}.cu-mini-line{gap:5px;font-size:11px}.cu-mini-line strong{font-size:clamp(12px,3.5vw,15px)}.cu-mini-note{display:none}.cu-customer-card .cu-mini-line strong{flex-basis:100%;margin-left:0}.cu-dialog{max-height:90dvh!important}.cu-form-dialog form>div:first-child{padding:14px!important}.cu-form-dialog form>div:last-child{padding:12px!important}}
+
+.cu-mini-group{border-radius:14px!important;grid-auto-rows:1fr}.cu-mini{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px!important;box-shadow:none!important;border-right:1px solid #e2e5e0;border-bottom:1px solid #e2e5e0}.cu-mini-line{display:grid;grid-template-columns:16px minmax(0,1fr);gap:7px;align-items:center;min-height:20px;font-size:12px}.cu-mini-value{display:block;text-align:left;font-size:clamp(13px,1.25vw,17px);line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#0f172a;overflow-wrap:anywhere}.cu-mini-note{margin:0!important;line-height:1.4}.cu-mini-rose .cu-mini-value{color:#a83d35}.cu-mini-emerald .cu-mini-value{color:#08785a}.cu-mini-group>.cu-mini:nth-child(2n){border-right:0}.cu-mini-group>.cu-mini:nth-last-child(-n+2){border-bottom:0}.cu-customer-card{display:flex;flex-direction:column;min-width:0}.cu-customer-card>div:last-child{margin-top:auto!important;padding-top:12px}.cu-customer-card>.cu-mini-group{margin-bottom:12px}.cu-customer-card>p{margin-top:0;margin-bottom:12px}.cu-quick-dialog{display:flex!important;flex-direction:column;max-width:760px!important;overflow:hidden!important}.cu-quick-dialog>div:first-child,.cu-quick-dialog>div:last-of-type{flex-shrink:0}.cu-quick-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}.cu-quick-dialog>button:last-child{width:36px;height:36px;display:grid;place-items:center;top:12px;right:12px}.cu-quick-dialog .cu-mini-value{font-size:15px}.cu-quick-dialog .cu-mini-line{font-size:12px}html.dark .cu-mini{border-color:#373d39}html.dark .cu-mini-value{color:#e5e7eb}html.dark .cu-mini-rose .cu-mini-value{color:#fda4af}html.dark .cu-mini-emerald .cu-mini-value{color:#86d5a5}
+@media(min-width:640px){.cu-quick-metrics>.cu-mini{border-bottom:0!important;border-right:1px solid #e2e5e0!important}.cu-quick-metrics>.cu-mini:last-child{border-right:0!important}html.dark .cu-quick-metrics>.cu-mini{border-color:#373d39!important}}
+@media(max-width:639px){.cu-mini{padding:10px!important}.cu-mini-value,.cu-quick-dialog .cu-mini-value{font-size:clamp(12px,3.7vw,16px)}.cu-quick-dialog{max-height:90dvh!important}.cu-quick-dialog>div:first-child{padding:14px!important}.cu-quick-dialog>div:last-of-type{padding:12px!important}.cu-quick-dialog>div:last-of-type>div{display:flex;flex-wrap:wrap;gap:6px}.cu-quick-dialog>div:last-of-type>div>*{flex:1 1 auto}}
+`}</style><CustomerDetails key={customerId} currentShop={currentShop} customerId={customerId} /></>
   }
 
-  return <CustomersList currentShop={currentShop} />
+  return <><style>{`
+.cu-page,.cu-dialog{color:#0f172a}.cu-page{background:#f5f6f3}.cu-page [data-slot=card],.cu-page article{background:white;border:1px solid #e2e5e0;box-shadow:none;border-radius:16px}.cu-page button,.cu-page a[class*=rounded],.cu-dialog button,.cu-dialog [role=combobox]{border-radius:999px!important;box-shadow:none!important}.cu-page button svg,.cu-dialog button svg{flex-shrink:0}.cu-page input:not([type=file]),.cu-dialog input:not([type=file]),.cu-page [role=combobox]{border-radius:999px!important;box-shadow:none!important;min-height:42px}.cu-primary{background:#607b36!important;color:white!important;border-color:#607b36!important}.cu-primary:hover{background:#4c632a!important}.cu-financial{border:1px solid #e2e5e0;background:white;border-radius:20px;overflow:hidden}.cu-stat{padding:16px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #e2e5e0;border-bottom:1px solid #e2e5e0}.cu-stat:nth-child(2n){border-right:0}.cu-stat:nth-last-child(-n+2){border-bottom:0}.cu-value{font-size:clamp(15px,1.8vw,26px);font-weight:650;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}.cu-filters summary{display:flex;align-items:center;gap:8px;cursor:pointer;width:max-content;border:1px solid #e2e5e0;border-radius:999px;padding:10px 16px;font-size:13px}.cu-filters summary::-webkit-details-marker{display:none}.cu-page button[aria-pressed=true]{background:#e8eddf;color:#43592b;border-color:#d1dbc4}.cu-dialog{width:calc(100% - 24px)!important;max-height:92dvh!important;border-radius:20px!important;overflow:auto;overscroll-behavior:contain}.cu-select{z-index:100;max-height:50vh}.cu-page tbody tr:hover>td{background:#f1f4ef}.cu-page a:hover{text-decoration:none}
+@media(min-width:1280px){.cu-stat{border-bottom:0;border-right:1px solid #e2e5e0!important}.cu-stat:last-child{border-right:0!important}}
+@media(max-width:639px){.cu-page{padding:8px!important}.cu-stat{padding:12px 9px}.cu-stat>div{font-size:12px}.cu-value{font-size:clamp(13px,4vw,19px)}.cu-note,.cu-page footer,.cu-page header>div:first-child>p{display:none}.cu-page article{padding:12px}.cu-page article button,.cu-page article a{flex-shrink:0}.cu-page article>div:last-child{flex-wrap:wrap}.cu-page header>div:last-child{gap:6px}.cu-page header>div:last-child>button{flex:1 1 auto}.cu-page header .cu-primary{flex-basis:100%!important}}
+html.dark .cu-page{background:#171a19!important;color:#e5e7eb}html.dark .cu-dialog,html.dark .cu-select,html.dark .cu-financial,html.dark .cu-page article,html.dark .cu-page [data-slot=card]{background:#222624!important;color:#e5e7eb;border-color:#373d39!important}html.dark :is(.cu-page,.cu-dialog) :is([class*="bg-white"],[class*="bg-[#f"],[class~="bg-slate-50"],[class~="bg-slate-100"]){background:#222624!important}html.dark :is(.cu-page,.cu-dialog) :is([class~="text-slate-900"],[class~="text-slate-800"],[class~="text-slate-700"],[class~="text-[#0f172a]"]){color:#e5e7eb!important}html.dark :is(.cu-page,.cu-dialog) :is([class~="text-slate-600"],[class~="text-slate-500"],[class~="text-slate-400"]){color:#aeb8b1!important}html.dark :is(.cu-page,.cu-dialog) [class*=border-],html.dark .cu-stat,html.dark .cu-filters summary{border-color:#373d39!important}html.dark .cu-page tbody tr:hover>td,html.dark .cu-page button[aria-pressed=true]{background:#26382c!important;color:#b6dec0!important}html.dark :is(.cu-page,.cu-dialog) [class~="text-rose-600"]{color:#fda4af!important}html.dark :is(.cu-page,.cu-dialog) [class~="text-emerald-700"]{color:#86d5a5!important}html.dark .cu-primary{background:#607b36!important;color:white!important}
+
+.cu-mini-group{border:1px solid #e2e5e0;border-radius:16px;overflow:hidden;background:#fff;gap:0!important;display:grid}
+.cu-mini{min-width:0;padding:12px;border:0;box-shadow:inset -1px -1px #e2e5e0;color:#475569}
+.cu-mini-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;line-height:1.4}.cu-mini-line svg{flex:none;color:#607b36}.cu-mini-line strong{margin-left:auto;color:#0f172a;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.cu-mini-rose strong,.cu-mini-rose svg{color:#a83d35}.cu-mini-emerald strong,.cu-mini-emerald svg{color:#08785a}.cu-mini-amber strong,.cu-mini-amber svg{color:#a16207}.cu-mini-note{font-size:11px;margin:5px 0 0 23px;color:#64748b}.cu-customer-card .cu-mini-group{border-radius:999px}.cu-customer-card .cu-mini{padding:12px 14px}.cu-customer-card .cu-mini:last-child{box-shadow:none}.cu-customer-card .cu-mini:first-child{box-shadow:inset -1px 0 #e2e5e0}.cu-customer-card button[aria-label],.cu-customer-card a[aria-label]{width:38px;height:38px;min-width:38px;padding:0}.cu-customer-card>div:last-child>a:first-child{border:1px solid #e2e5e0}.cu-search input{padding-left:44px!important;padding-right:40px!important}.cu-search>svg{pointer-events:none;z-index:1}
+.cu-dialog{border:1px solid #e2e5e0!important;box-shadow:0 16px 48px #0002!important}.cu-form-dialog{display:flex!important;flex-direction:column;overflow:hidden!important}.cu-form-dialog>div:first-child{flex-shrink:0}.cu-form-dialog form{min-height:0;flex:1;max-height:none!important}.cu-form-dialog form>div:first-child{min-height:0;overflow-y:auto;overscroll-behavior:contain}.cu-form-dialog form>div:last-child{flex-shrink:0}.cu-dialog input:not([type=file]),.cu-dialog [role=combobox]{width:100%;min-width:0}.cu-dialog textarea{border-radius:14px}.cu-dialog>button:last-child{border-radius:50%!important}.cu-select{border-radius:14px;max-width:calc(100vw - 32px);overflow-y:auto}
+html.dark .cu-mini-group{background:#222624;border-color:#373d39}html.dark .cu-mini{color:#aeb8b1;box-shadow:inset -1px -1px #373d39}html.dark .cu-customer-card .cu-mini:first-child{box-shadow:inset -1px 0 #373d39}html.dark .cu-mini-line strong{color:#e5e7eb}html.dark .cu-mini-rose strong,html.dark .cu-mini-rose svg{color:#fda4af}html.dark .cu-mini-emerald strong,html.dark .cu-mini-emerald svg{color:#86d5a5}html.dark .cu-mini-amber strong{color:#fcd34d}html.dark .cu-mini-note{color:#aeb8b1}html.dark .cu-dialog{border-color:#373d39!important}html.dark .cu-dialog input,html.dark .cu-dialog textarea,html.dark .cu-dialog [role=combobox]{background:#171a19!important;color:#e5e7eb!important;border-color:#373d39!important}
+@media(max-width:639px){.cu-customer-card .cu-mini-group{border-radius:14px}.cu-customer-card .cu-mini{padding:10px}.cu-mini-line{gap:5px;font-size:11px}.cu-mini-line strong{font-size:clamp(12px,3.5vw,15px)}.cu-mini-note{display:none}.cu-customer-card .cu-mini-line strong{flex-basis:100%;margin-left:0}.cu-dialog{max-height:90dvh!important}.cu-form-dialog form>div:first-child{padding:14px!important}.cu-form-dialog form>div:last-child{padding:12px!important}}
+
+.cu-mini-group{border-radius:14px!important;grid-auto-rows:1fr}.cu-mini{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px 14px!important;box-shadow:none!important;border-right:1px solid #e2e5e0;border-bottom:1px solid #e2e5e0}.cu-mini-line{display:grid;grid-template-columns:16px minmax(0,1fr);gap:7px;align-items:center;min-height:20px;font-size:12px}.cu-mini-value{display:block;text-align:left;font-size:clamp(13px,1.25vw,17px);line-height:1.35;font-variant-numeric:tabular-nums;letter-spacing:-.025em;color:#0f172a;overflow-wrap:anywhere}.cu-mini-note{margin:0!important;line-height:1.4}.cu-mini-rose .cu-mini-value{color:#a83d35}.cu-mini-emerald .cu-mini-value{color:#08785a}.cu-mini-group>.cu-mini:nth-child(2n){border-right:0}.cu-mini-group>.cu-mini:nth-last-child(-n+2){border-bottom:0}.cu-customer-card{display:flex;flex-direction:column;min-width:0}.cu-customer-card>div:last-child{margin-top:auto!important;padding-top:12px}.cu-customer-card>.cu-mini-group{margin-bottom:12px}.cu-customer-card>p{margin-top:0;margin-bottom:12px}.cu-quick-dialog{display:flex!important;flex-direction:column;max-width:760px!important;overflow:hidden!important}.cu-quick-dialog>div:first-child,.cu-quick-dialog>div:last-of-type{flex-shrink:0}.cu-quick-body{flex:1 1 auto;min-height:0;overscroll-behavior:contain}.cu-quick-dialog>button:last-child{width:36px;height:36px;display:grid;place-items:center;top:12px;right:12px}.cu-quick-dialog .cu-mini-value{font-size:15px}.cu-quick-dialog .cu-mini-line{font-size:12px}html.dark .cu-mini{border-color:#373d39}html.dark .cu-mini-value{color:#e5e7eb}html.dark .cu-mini-rose .cu-mini-value{color:#fda4af}html.dark .cu-mini-emerald .cu-mini-value{color:#86d5a5}
+@media(min-width:640px){.cu-quick-metrics>.cu-mini{border-bottom:0!important;border-right:1px solid #e2e5e0!important}.cu-quick-metrics>.cu-mini:last-child{border-right:0!important}html.dark .cu-quick-metrics>.cu-mini{border-color:#373d39!important}}
+@media(max-width:639px){.cu-mini{padding:10px!important}.cu-mini-value,.cu-quick-dialog .cu-mini-value{font-size:clamp(12px,3.7vw,16px)}.cu-quick-dialog{max-height:90dvh!important}.cu-quick-dialog>div:first-child{padding:14px!important}.cu-quick-dialog>div:last-of-type{padding:12px!important}.cu-quick-dialog>div:last-of-type>div{display:flex;flex-wrap:wrap;gap:6px}.cu-quick-dialog>div:last-of-type>div>*{flex:1 1 auto}}
+`}</style><CustomersList currentShop={currentShop} /></>
 }

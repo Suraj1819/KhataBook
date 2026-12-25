@@ -48,6 +48,10 @@ import {
   Receipt,
   RefreshCw,
   Search,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  BarChart3,
   Store,
   Users,
   Wallet,
@@ -85,7 +89,7 @@ const AVATAR_COLORS = [
   "bg-amber-100 text-amber-700",
   "bg-teal-100 text-teal-700",
   "bg-orange-100 text-orange-700",
-  "bg-violet-100 text-violet-700",
+  "bg-slate-100 text-slate-700",
 ]
 
 const num = (value) => Number(value) || 0
@@ -226,7 +230,7 @@ function getInitials(name) {
   )
 }
 
-function CustomerAvatar({ name, photo, className = "h-10 w-10", fallbackClassName = "bg-violet-100 text-violet-700" }) {
+function CustomerAvatar({ name, photo, className = "h-10 w-10", fallbackClassName = "bg-slate-100 text-slate-700" }) {
   const [imageFailed, setImageFailed] = useState(false)
   const showPhoto = Boolean(photo) && !imageFailed
 
@@ -281,19 +285,19 @@ function Skeleton({ className = "" }) {
 function DuesSkeleton() {
   return (
     <div
-      className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6"
+      className="min-h-full w-full space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-3 lg:px-6"
       aria-busy="true"
       aria-label="Loading dues"
     >
       <Skeleton className="h-16 w-72" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[104px] rounded-[20px]" />
+          <Skeleton key={i} className="h-[94px] rounded-[20px]" />
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[1.65fr_1fr]">
-        <Skeleton className="h-[520px] rounded-[20px]" />
-        <Skeleton className="h-[520px] rounded-[20px]" />
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
+        <Skeleton className="h-[340px] rounded-[20px]" />
+        <Skeleton className="h-[340px] rounded-[20px]" />
       </div>
     </div>
   )
@@ -304,44 +308,34 @@ const SUMMARY_TONES = {
   blue: { icon: "bg-blue-100/80 text-blue-700", accent: "text-blue-700" },
   pink: { icon: "bg-rose-100 text-rose-700", accent: "text-rose-700" },
   amber: { icon: "bg-amber-100/80 text-amber-700", accent: "text-amber-700" },
-  purple: { icon: "bg-violet-100/80 text-violet-700", accent: "text-violet-700" },
+  purple: { icon: "bg-slate-100/80 text-slate-700", accent: "text-slate-700" },
 }
 
 function SummaryCard({ label, value, detail, icon: Icon, tone = "green" }) {
   const style = SUMMARY_TONES[tone]
-
   return (
-    <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
-      <CardContent className="flex min-w-0 items-center gap-4 p-4 sm:p-5">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${style.icon}`}
-        >
-          <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[12px] font-medium text-slate-500">{label}</p>
-          <h3 className={`mt-1 break-words text-[22px] font-bold leading-none tracking-tight tabular-nums ${tone === "pink" ? "text-rose-600" : "text-slate-900"}`}>
-            {value}
-          </h3>
-          <p className={`mt-1.5 text-[11px] font-medium ${style.accent}`}>{detail}</p>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="dues-stat min-w-0" title={detail}>
+      <div className="dues-stat-line">
+        <Icon className={`h-[18px] w-[18px] shrink-0 ${style.accent}`} strokeWidth={2} aria-hidden="true" />
+        <span className="dues-stat-label">{label}</span>
+        <span className={`dues-stat-value ${tone === "pink" ? "text-rose-600" : "text-slate-900"}`} title={String(value)}>{value}</span>
+      </div>
+      <p className="mt-1 text-[11px] leading-4 text-slate-500">{detail}</p>
+    </div>
   )
 }
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col gap-3 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+    <div className="flex min-w-0 flex-col gap-3 border-b border-slate-100 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-3">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
           <Icon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
           <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
-          <p className="mt-0.5 break-words text-[12px] text-slate-500">{description}</p>
+          <p className="mt-0.5 hidden text-xs leading-4 text-slate-500 sm:block">{description}</p>
         </div>
       </div>
 
@@ -352,17 +346,17 @@ function SectionHeader({ icon: Icon, title, description, action }) {
 
 const ROW_TONES = {
   green: { icon: "text-emerald-700", value: "text-emerald-700" },
-  pink: { icon: "text-pink-600", value: "text-rose-600" },
+  pink: { icon: "text-rose-600", value: "text-rose-600" },
   blue: { icon: "text-blue-600", value: "text-slate-900" },
   amber: { icon: "text-amber-600", value: "text-amber-700" },
-  purple: { icon: "text-violet-700", value: "text-slate-900" },
+  purple: { icon: "text-slate-700", value: "text-slate-900" },
 }
 
 function SummaryRow({ label, value, icon: Icon, tone = "green" }) {
   const style = ROW_TONES[tone]
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#efedf6] py-3 last:border-0">
+    <div className="flex items-center justify-between gap-3 border-b border-[#e5e7e3] py-3 last:border-0">
       <div className="flex min-w-0 items-center gap-2.5">
         <Icon className={`h-[19px] w-[19px] shrink-0 ${style.icon}`} aria-hidden="true" />
         <span className="truncate text-[13px] font-medium text-slate-700">{label}</span>
@@ -396,7 +390,7 @@ function ReminderButton({ bill, shopName, full = false }) {
         href={link}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-white/90 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+        className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
       >
         <MessageCircle className="h-4 w-4" aria-hidden="true" />
         Remind
@@ -411,7 +405,7 @@ function ReminderButton({ bill, shopName, full = false }) {
       rel="noopener noreferrer"
       aria-label={`Send WhatsApp reminder to ${name}`}
       title="Send WhatsApp reminder"
-      className="flex h-8 w-8 items-center justify-center rounded-xl border border-violet-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+      className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
     >
       <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
     </a>
@@ -427,6 +421,9 @@ export default function Dues() {
   const shopId = currentShop?.id
 
   const [dues, setDues] = useState([])
+  const [view, setView] = useState("auto")
+  const [toolsOpen, setToolsOpen] = useState(null)
+  const [showSummary, setShowSummary] = useState(true)
   const [filter, setFilter] = useState("all")
   const [search, setSearch] = useState("")
   const [sort, setSort] = useState("due_date")
@@ -439,6 +436,14 @@ export default function Dues() {
   const periodRef = useRef(null)
 
   const [loading, setLoading] = useState(true)
+  const [exporting, setExporting] = useState(null)
+  const exportLock = useRef(false)
+  const pageRoot = useRef(null)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" })
+    let el = pageRoot.current?.parentElement
+    while (el) { if (el.scrollTop) el.scrollTop = 0; el = el.parentElement }
+  }, [])
   const [refreshing, setRefreshing] = useState(false)
   const [loadError, setLoadError] = useState("")
   const [lastUpdated, setLastUpdated] = useState(null)
@@ -774,14 +779,14 @@ export default function Dues() {
   }
 
   // Download the currently filtered list as a CSV (opens in Excel / Sheets)
-  const exportPdf = () => {
+  const exportPdf = async () => {
   if (!filtered.length) {
     toast.error("No dues available to export")
     return
   }
 
   try {
-    const fileName = generateDuesPDF(filtered, currentShop)
+    const fileName = await generateDuesPDF(filtered, currentShop)
 
     toast.success("Dues PDF downloaded", {
       description: fileName,
@@ -839,6 +844,21 @@ export default function Dues() {
     toast.success("Dues exported", {
       description: `${filtered.length} ${filtered.length === 1 ? "bill" : "bills"} saved as CSV`,
     })
+  }
+
+  const runExport = async (kind) => {
+    if (exportLock.current || !filtered.length) return
+    exportLock.current = true
+    setExporting(kind)
+    try {
+      await new Promise(resolve => setTimeout(resolve, 80))
+      await (kind === "pdf" ? exportPdf() : exportCsv())
+    } catch (error) {
+      toast.error("Export failed", { description: error?.message || "Please try again." })
+    } finally {
+      exportLock.current = false
+      setExporting(null)
+    }
   }
 
   const changeFilter = (value) => {
@@ -956,7 +976,7 @@ export default function Dues() {
 
   if (!currentShop) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 bg-white/80 p-8 text-center">
+      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-center">
         <div className="max-w-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
             <Store className="h-7 w-7" aria-hidden="true" />
@@ -965,7 +985,7 @@ export default function Dues() {
           <p className="mt-2 text-sm leading-6 text-slate-500">
             Select or create a workspace to view and manage outstanding payments.
           </p>
-          <Button asChild className="mt-5 rounded-xl border border-violet-100 bg-white text-slate-700 shadow-sm transition-colors hover:bg-violet-50">
+          <Button asChild className="mt-5 rounded-full border border-slate-200 bg-white text-slate-700 shadow-none transition-colors hover:bg-slate-50">
             <Link to="/settings">Open workspace settings</Link>
           </Button>
         </div>
@@ -973,14 +993,14 @@ export default function Dues() {
     )
   }
 
-  if (loading) return <DuesSkeleton />
+  if (loading) return <div ref={pageRoot}><DuesSkeleton /></div>
 
   /* --------------------------------------------------
      MAIN UI
   -------------------------------------------------- */
 
   return (
-    <div className="dues-page-enter min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6">
+    <div ref={pageRoot} className="dues-page-enter min-h-full w-full space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-3 lg:px-6">
       <style>{`
         @keyframes dues-enter-from-top {
           from { opacity: 0; transform: translate3d(0, -22px, 0); }
@@ -990,9 +1010,60 @@ export default function Dues() {
           animation: dues-enter-from-top 520ms cubic-bezier(.2,.75,.25,1) both;
           transform-origin: top center;
         }
+
+        .dues-page-enter, .dues-payment-dialog { --dues-border:#e2e5e0; }
+        .dues-mode:focus-within { outline:2px solid #718c43; outline-offset:2px; }
+        html.dark .dues-payment-dialog .dues-mode.is-active { background:#23382c; color:#86d5a5; border-color:#48634e; }
+        .dues-payment-dialog button[type="submit"] { color:white !important; background:#365b42 !important; }
+        .dues-payment-dialog button[type="submit"]:hover { background:#294a35 !important; }
+        .dues-payment-dialog button:disabled { opacity:.55; }
+        .dues-payment-dialog { overscroll-behavior:contain; }
+
+        .dues-page-enter button, .dues-payment-dialog button { box-shadow:none; }
+        .dues-page-enter button:disabled { opacity:.55; }
+        .dues-page-enter button[aria-selected="true"] { background:#365b42; color:white; border-color:#365b42; }
+        .dues-page-enter [role="menuitemradio"][aria-checked="true"] { background:#edf3eb; color:#365b42; }
+        .dues-page-enter button[data-primary], .dues-payment-dialog button[type="submit"] { background:#365b42; color:white; border-color:#365b42; }
+        .dues-page-enter button[data-primary]:hover, .dues-payment-dialog button[type="submit"]:hover { background:#294a35; }
+        .dues-page-enter .text-rose-600 { color:#a83d35; }
+        .dues-page-enter { animation-duration:180ms; }
+        html.dark .dues-page-enter, html.dark .dues-payment-dialog { background:#171a19; color:#e5e7eb; color-scheme:dark; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="bg-white"], html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="bg-[#f"] { background:#222624; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="border-slate"], html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="border-[#e"] { border-color:#373d39; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) :is(.text-slate-900,.text-slate-800,.text-slate-700) { color:#e5e7eb; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) :is(.text-slate-600,.text-slate-500,.text-slate-400) { color:#aeb8b1; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) .text-rose-600 { color:#fda4af; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="bg-emerald-50"] { background:#23382c; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="bg-rose-50"] { background:#3b2628; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) [class*="bg-gradient"] { background:#222624; }
+        html.dark :is(.dues-page-enter,.dues-payment-dialog) :is(.text-emerald-800,.text-emerald-700) { color:#86d5a5; }
+        @media(max-width:640px) { .dues-page-enter { padding:12px; } .dues-page-enter h1 { font-size:24px; } .dues-page-enter button { min-height:36px; } }
         @media (prefers-reduced-motion: reduce) {
           .dues-page-enter { animation: none; }
         }
+
+        .dues-summary { border:1px solid #e5e7eb; border-radius:22px; background:#fff; overflow:hidden; gap:0; }
+        .dues-stat { padding:12px 15px; border-bottom:1px solid #f0f1f3; }
+        .dues-stat:nth-child(odd) { border-right:1px solid #f0f1f3; }
+        .dues-stat:nth-last-child(-n+2) { border-bottom:0; }
+        .dues-stat-line { display:grid; grid-template-columns:20px minmax(0,1fr); gap:8px; align-items:center; }
+        .dues-stat-label { font-size:13px; line-height:1.4; font-weight:500; color:#374151; overflow-wrap:anywhere; }
+        .dues-stat-value { grid-column:1/-1; font-size:clamp(17px,1.65vw,24px); line-height:1.35; font-weight:650; letter-spacing:-.025em; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+        .dues-panel { border-radius:16px; border-color:#e2e5e0; padding:0; gap:0; }
+        .dues-page-enter button[class*="rounded-full"], .dues-payment-dialog button[class*="rounded-full"] { cursor:pointer; font-weight:600; }
+        .dues-page-enter button svg, .dues-payment-dialog button svg { flex-shrink:0; }
+        .dues-page-enter button[aria-selected="true"] { background:#365b42; color:white; }
+        .dues-page-enter button[data-primary], .dues-payment-dialog button[type="submit"] { background:#365b42; color:white; }
+        html.dark .dues-summary { background:#151519; border-color:#303038; }
+        html.dark .dues-stat { border-color:#303038; }
+        html.dark .dues-stat-label { color:#cbd5e1; }
+        html.dark .dues-stat-value.text-rose-600 { color:#fda4af; }
+        @media(min-width:1536px) { .dues-stat { border-bottom:0; border-right:1px solid #f0f1f3; } .dues-stat:last-child { border-right:0; } }
+        @media(max-width:639px) { .dues-summary { border-radius:16px; } .dues-stat { padding:10px; } .dues-stat-label { font-size:12px; } .dues-stat-value { font-size:clamp(14px,4.2vw,19px); } }
+
+.dues-toolbar{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #e2e5e0;min-width:0}.dues-chips{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin}.dues-tools{display:flex;align-items:center;gap:6px;flex-shrink:0}.dues-chip,.dues-tool,.dues-new{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;min-height:42px;border:1px solid #e2e5e0;border-radius:999px;background:white;color:#365b42;font-size:13px;font-weight:600;white-space:nowrap;flex-shrink:0;padding:0 13px}.dues-tool{width:42px;padding:0}.dues-chip span{background:#f1f4ef;border-radius:999px;padding:3px 7px;font-size:11px}.dues-chip[aria-pressed=true],.dues-tool[aria-pressed=true],.dues-tool[aria-expanded=true]{background:#edf5ee;border-color:#a6c8ad;color:#365b42}.dues-new{background:#607b36;color:white;border-color:#607b36}.dues-new:hover{background:#4c632a}.dues-switch{display:flex;border:1px solid #e2e5e0;border-radius:999px;padding:2px;gap:2px}.dues-switch .dues-tool{border:0;width:36px;height:36px;min-height:36px}.dues-expanded{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid #e2e5e0}.dues-expanded input{flex:1;min-width:120px}.dues-table table{min-width:1080px}.dues-table tbody tr>td{background:transparent;transition:background .15s}.dues-table tbody tr:hover>td{background:#edf4ed}.dues-profile{text-decoration:none!important}.dues-profile:hover{text-decoration:none!important;color:#365b42}.dues-cards{gap:10px;padding:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.dues-mobile-card{border:1px solid #e2e5e0;border-radius:16px;background:white;min-width:0}.dues-page-enter button[data-primary],.dues-payment-dialog button[type=submit]{background:#607b36!important;border-color:#607b36!important;color:white!important}.dues-page-enter h1{font-size:22px}.dues-table tbody button,.dues-table tbody a[title="View bill"]{min-height:36px}.dues-table tbody a[title="View bill"]{width:36px}.dues-page-enter .dues-panel{min-width:0}.dues-page-enter{animation:none}.dues-page-enter .dues-tool:hover,.dues-page-enter .dues-chip:hover{background:#edf4ed}.dues-page-enter .dues-tool:focus-visible,.dues-page-enter .dues-chip:focus-visible{outline:2px solid #718c43;outline-offset:2px}
+html.dark .dues-toolbar,html.dark .dues-expanded,html.dark .dues-switch,html.dark .dues-mobile-card{border-color:#303038}html.dark .dues-chip,html.dark .dues-tool,html.dark .dues-mobile-card{background:#151519;color:#d5e2d6;border-color:#303038}html.dark .dues-chip span{background:#303830}html.dark .dues-chip[aria-pressed=true],html.dark .dues-tool[aria-pressed=true],html.dark .dues-tool[aria-expanded=true],html.dark .dues-table tbody tr:hover>td{background:#26382c;color:#b6dec0}html.dark .dues-table thead tr{background:#222624}html.dark .dues-profile:hover{color:#b6dec0}
+@media(max-width:1023px){.dues-toolbar{flex-direction:column;align-items:stretch}.dues-chips{flex:auto}.dues-tools{flex-wrap:wrap}.dues-new{margin-left:auto}.dues-page-enter{padding:10px}.dues-mobile-card button[data-primary]{min-height:42px}.dues-page-enter h1{font-size:20px}}
       `}</style>
       {/* PAGE HEADER */}
 
@@ -1034,7 +1105,7 @@ export default function Dues() {
               aria-haspopup="menu"
               aria-expanded={periodOpen}
               onClick={() => setPeriodOpen((open) => !open)}
-              className="flex h-11 w-full max-w-full items-center gap-2 rounded-xl border border-violet-100 bg-white/80 px-3.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:w-auto sm:max-w-[270px]"
+              className="flex h-11 w-full max-w-full items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 sm:w-auto sm:max-w-[270px]"
             >
               <CalendarDays className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
               <span className="truncate">{periodLabel}</span>
@@ -1057,7 +1128,7 @@ export default function Dues() {
                 <div
                   role="menu"
                   aria-label="Choose period"
-                  className="fixed inset-x-3 bottom-3 z-50 max-h-[85vh] overflow-y-auto rounded-2xl border border-violet-100 bg-white p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+8px)] sm:z-30 sm:max-h-none sm:w-[290px] sm:overflow-visible sm:pb-2"
+                  className="fixed inset-x-3 bottom-3 z-50 max-h-[85vh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_12px_32px_rgba(15,23,42,0.12)] sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+8px)] sm:z-30 sm:max-h-none sm:w-[290px] sm:overflow-visible sm:pb-2"
                 >
                   {[...PRESETS, { mode: "overall", label: "Overall (all time)" }].map((option) => {
                     const active = period.mode === option.mode
@@ -1068,10 +1139,10 @@ export default function Dues() {
                         role="menuitemradio"
                         aria-checked={active}
                         onClick={() => choosePeriod(option.mode)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                        className={`flex w-full items-center justify-between rounded-full px-3 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 ${
                           active
-                            ? "border border-violet-100 bg-white font-semibold text-slate-700 shadow-sm"
-                            : "text-slate-700 hover:bg-violet-50"
+                            ? "border border-slate-100 bg-emerald-50 font-semibold text-emerald-800 shadow-none"
+                            : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
                         {option.label}
@@ -1080,7 +1151,7 @@ export default function Dues() {
                     )
                   })}
 
-                  <div className="mt-2 border-t border-[#eeecf5] px-1 pb-1 pt-3">
+                  <div className="mt-2 border-t border-[#e5e7e3] px-1 pb-1 pt-3">
                     <p
                       className={`mb-2 px-2 text-xs font-semibold ${
                         period.mode === "custom" ? "text-emerald-800" : "text-slate-500"
@@ -1097,7 +1168,7 @@ export default function Dues() {
                           value={range.from || ""}
                           max={range.to || today}
                           onChange={(e) => changeCustomDate("from", e.target.value)}
-                          className="h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                         />
                       </label>
 
@@ -1109,7 +1180,7 @@ export default function Dues() {
                           min={range.from || undefined}
                           max={today}
                           onChange={(e) => changeCustomDate("to", e.target.value)}
-                          className="h-9 w-full rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                          className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                         />
                       </label>
                     </div>
@@ -1122,7 +1193,7 @@ export default function Dues() {
                     <Button
                       type="button"
                       onClick={() => setPeriodOpen(false)}
-                      className="mt-3 h-11 w-full rounded-xl border border-violet-100 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                      className="mt-3 h-11 w-full rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
                     >
                       Done
                     </Button>
@@ -1139,7 +1210,7 @@ export default function Dues() {
             disabled={refreshing}
             aria-label="Refresh dues"
             title="Refresh dues"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-violet-100 bg-white px-4 text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:pointer-events-none disabled:opacity-60"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:pointer-events-none disabled:opacity-60"
           >
             <RefreshCw className={`h-4 w-4 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
             <span className="text-sm font-medium">{refreshing ? "Refreshing..." : "Refresh"}</span>
@@ -1148,7 +1219,7 @@ export default function Dues() {
           <Button
             asChild
             variant="outline"
-            className="h-11 gap-2 rounded-xl border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+            className="h-11 gap-2 rounded-full border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
           >
             <Link to="/bills">
               <Receipt className="h-4 w-4" aria-hidden="true" />
@@ -1177,7 +1248,7 @@ export default function Dues() {
             size="sm"
             variant="outline"
             onClick={() => loadDues()}
-            className="h-9 shrink-0 rounded-xl border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 shadow-sm transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+            className="h-9 shrink-0 rounded-full border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 shadow-none transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
           >
             Try again
           </Button>
@@ -1188,7 +1259,7 @@ export default function Dues() {
 
       <section
         aria-label="Dues overview"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4"
+        className={`dues-summary grid grid-cols-2 2xl:grid-cols-4 ${showSummary ? "" : "!hidden"}`}
       >
         <SummaryCard
           label={`Total outstanding${labelSuffix}`}
@@ -1211,7 +1282,7 @@ export default function Dues() {
           value={formatCurrency(stats.today)}
           detail={`${stats.todayCount} ${stats.todayCount === 1 ? "bill" : "bills"} due today`}
           icon={CalendarClock}
-          tone="pink"
+          tone="amber"
         />
 
         <SummaryCard
@@ -1225,153 +1296,31 @@ export default function Dues() {
 
       {/* MAIN CONTENT */}
 
-      <section className="grid grid-cols-1 items-start gap-4 2xl:grid-cols-[1.65fr_1fr]">
-        <div className="min-w-0 space-y-4">
+      <section className="grid grid-cols-1 items-start gap-3">
+        <div className="min-w-0 space-y-3">
           {/* DUES LIST */}
 
-          <Card id="customer-dues-list" className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
-            <SectionHeader
-              icon={Receipt}
-              title="Customer payments"
-              description={
-                hasActiveFilters
-                  ? `${filtered.length} of ${dues.length} pending bills match`
-                  : `${dues.length} pending ${dues.length === 1 ? "bill" : "bills"}`
-              }
-              action={
-                <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={exportPdf}
-                    disabled={filtered.length === 0}
-                    className="h-9 gap-1.5 rounded-xl border-violet-200 bg-white/90 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                  >
-                    <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
-                    Export PDF
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={exportCsv}
-                    disabled={filtered.length === 0}
-                    className="h-9 gap-1.5 rounded-xl border-violet-200 bg-white/90 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                  >
-                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                    Export CSV
-                  </Button>
-                  {hasActiveFilters && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={clearFilters}
-                    className="h-9 shrink-0 gap-1.5 rounded-xl border-violet-200 bg-white/90 px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                  >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    Clear filters
-                  </Button>
-                  )}
-                </div>
-              }
-            />
-
-            {/* Search, sort and filters */}
-            <div className="space-y-3 border-b border-[#eeecf5] px-4 py-4 sm:px-5">
-              <div className="flex flex-col gap-2.5 sm:flex-row">
-                <div className="relative flex-1">
-                  <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    value={search}
-                    onChange={(event) => {
-                      setSearch(event.target.value)
-                      setPage(1)
-                    }}
-                    aria-label="Search dues"
-                    placeholder="Search customer, mobile or bill no."
-                    className="h-11 rounded-xl border-violet-100 bg-white pl-9 pr-9 shadow-sm focus-visible:ring-emerald-600"
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch("")
-                        setPage(1)
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-violet-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-
-                <Select
-                  value={sort}
-                  onValueChange={(value) => {
-                    setSort(value)
-                    setPage(1)
-                  }}
-                >
-                  <SelectTrigger
-                    aria-label="Sort dues"
-                    className="h-11 w-full rounded-xl border-violet-100 bg-white shadow-sm sm:w-[220px]"
-                  >
-                    <SelectValue placeholder="Sort by" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SORTS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+          <Card id="customer-dues-list" className="dues-panel min-w-0 overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-none">
+            <div className="dues-toolbar">
+              <div className="dues-chips" role="group" aria-label="Filter dues">
+                {FILTERS.map(item => <button key={item.value} type="button" className="dues-chip" aria-pressed={filter === item.value} onClick={() => changeFilter(item.value)}>{item.label}<span>{filterCounts[item.value] ?? 0}</span></button>)}
               </div>
-
-              <div
-                className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1"
-                role="tablist"
-                aria-label="Filter dues"
-              >
-                {FILTERS.map((item) => {
-                  const active = filter === item.value
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => changeFilter(item.value)}
-                      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
-                        active
-                          ? "border-violet-100 bg-white text-slate-700 shadow-sm"
-                          : "border-violet-200 bg-white text-slate-700 hover:bg-violet-50"
-                      }`}
-                    >
-                      {item.label}
-                      <span
-                        className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                          active ? "bg-white/20 text-white" : "bg-violet-50 text-violet-700"
-                        }`}
-                      >
-                        {filterCounts[item.value] ?? 0}
-                      </span>
-                    </button>
-                  )
-                })}
+              <div className="dues-tools">
+                {[["search", Search, "Search dues"], ["sort", SlidersHorizontal, "Sort dues"], ["export", FileDown, "Export dues"]].map(([key, Icon, label]) => <button key={key} type="button" className="dues-tool" title={label} aria-label={label} aria-expanded={toolsOpen === key} onClick={() => setToolsOpen(v => v === key ? null : key)}>{key === "export" && exporting ? <Loader2 className="animate-spin" size={18}/> : <Icon size={18}/>}</button>)}
+                <button type="button" className="dues-tool" title="Toggle summary" aria-label="Toggle summary" aria-pressed={showSummary} onClick={() => setShowSummary(v => !v)}><BarChart3 size={18}/></button>
+                <div className="dues-switch">{[["table",List],["cards",LayoutGrid],["auto",Receipt]].map(([key,Icon]) => <button key={key} type="button" className="dues-tool" title={`${key} view`} aria-label={`${key} view`} aria-pressed={view === key} onClick={() => setView(key)}><Icon size={18}/></button>)}</div>
+                <Link to="/bills" className="dues-new"><Receipt size={17}/> All bills</Link>
               </div>
             </div>
+            {toolsOpen === "search" && <div className="dues-expanded"><Input autoFocus value={search} onChange={e=>{setSearch(e.target.value);setPage(1)}} placeholder="Search customer, mobile or invoice" aria-label="Search dues" className="h-11 rounded-full"/><button type="button" className="dues-tool" aria-label="Clear search" onClick={()=>{setSearch("");setPage(1);setToolsOpen(null)}}><X size={18}/></button></div>}
+            {toolsOpen === "sort" && <div className="dues-expanded"><label htmlFor="dues-sort" className="text-sm">Sort by</label><select id="dues-sort" value={sort} onChange={e=>{setSort(e.target.value);setPage(1);setToolsOpen(null)}} className="h-11 rounded-full border border-slate-200 bg-white px-4 text-sm">{SORTS.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></div>}
+            {toolsOpen === "export" && <div className="dues-expanded">{["pdf","csv"].map(kind=><button key={kind} type="button" className="dues-chip" disabled={!filtered.length || !!exporting} onClick={()=>runExport(kind)}>{exporting===kind?<Loader2 size={17} className="animate-spin"/>:<Download size={17}/>} {exporting===kind?"Exporting…":`Export ${kind.toUpperCase()}`}</button>)}</div>}
+            {hasActiveFilters && <div className="dues-expanded"><span className="text-xs text-slate-500">{filtered.length} matching bills</span><button type="button" className="dues-chip" onClick={clearFilters}><X size={14}/> Clear filters</button></div>}
 
             {/* List body */}
             {filtered.length === 0 ? (
               <div className="flex min-h-[300px] flex-col items-center justify-center px-5 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-600">
                   {dues.length === 0 ? (
                     <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                   ) : (
@@ -1390,7 +1339,7 @@ export default function Dues() {
                   <Button
                     type="button"
                     onClick={clearFilters}
-                    className="mt-4 h-11 rounded-xl border border-violet-100 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    className="mt-4 h-11 rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2"
                   >
                     Clear filters
                   </Button>
@@ -1400,21 +1349,21 @@ export default function Dues() {
               <>
                 {/* Desktop table */}
                 <div
-                  className={`hidden overflow-x-auto px-3 pt-3 transition-opacity md:block sm:px-4 ${
+                  className={`dues-table overflow-x-auto transition-opacity ${view === "cards" ? "hidden" : view === "table" ? "block" : "hidden lg:block"} ${
                     refreshing ? "opacity-60" : "opacity-100"
                   }`}
                 >
                   <table className="w-full min-w-[820px] text-left">
                     <caption className="sr-only">Outstanding dues</caption>
                     <thead>
-                      <tr className="bg-[#f5f3fc] text-[11px] font-semibold text-slate-600">
+                      <tr className="bg-[#f1f4ef] text-[11px] font-semibold text-slate-600">
                         <th scope="col" className="rounded-l-xl px-3 py-3">Customer</th>
                         <th scope="col" className="px-3 py-3">Bill no.</th>
                         <th scope="col" className="px-3 py-3">Due date</th>
                         <th scope="col" className="px-3 py-3">Status</th>
                         <th scope="col" className="px-3 py-3 text-right">Total</th>
-                        <th scope="col" className="px-3 py-3 text-right">Due</th>
-                        <th scope="col" className="rounded-r-xl px-3 py-3 text-center">Action</th>
+                        <th scope="col" className="px-3 py-3 text-right">Paid</th><th scope="col" className="px-3 py-3 text-right">Adjusted</th><th scope="col" className="px-3 py-3 text-right">Due</th>
+                        <th scope="col" className="rounded-r-xl min-w-0 px-2 py-2.5 text-center">Action</th>
                       </tr>
                     </thead>
 
@@ -1428,20 +1377,20 @@ export default function Dues() {
                         return (
                           <tr
                             key={bill.id}
-                            className="border-b border-[#eeecf5] transition-colors last:border-0 hover:bg-[#f9f8ff]"
+                            className="border-b border-[#e5e7e3] transition-colors last:border-0 hover:bg-[#f5f7f4]"
                           >
                             <td className="px-3 py-3">
                               <div className="flex items-center gap-2.5">
-                                <CustomerAvatar
+                                <Link className="dues-profile shrink-0" aria-label={`Open customer ${name}`} to={bill.customer_id ? `/customers/${bill.customer_id}` : `/bills/${bill.id}`}><CustomerAvatar
                                   name={name}
                                   photo={bill.customers?.photo_url}
                                   className="h-9 w-9"
                                   fallbackClassName={AVATAR_COLORS[index % AVATAR_COLORS.length]}
-                                />
+                                /></Link>
                                 <div className="min-w-0">
                                   <Link
-                                    to={`/bills/${bill.id}`}
-                                    className="block max-w-[170px] truncate text-[12px] font-bold text-slate-800 hover:text-emerald-700"
+                                    to={bill.customer_id ? `/customers/${bill.customer_id}` : `/bills/${bill.id}`}
+                                    className="dues-profile block max-w-[170px] truncate text-[12px] font-bold text-slate-800 hover:text-emerald-700"
                                   >
                                     {name}
                                   </Link>
@@ -1460,7 +1409,7 @@ export default function Dues() {
                                 to={`/bills/${bill.id}`}
                                 aria-label={`Open invoice ${bill.bill_number || ""}`}
                                 title="Open invoice details"
-                                className="inline-flex items-center gap-1 rounded-md text-violet-700 underline-offset-4 transition-colors hover:text-emerald-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                                className="inline-flex items-center gap-1 rounded-md text-slate-700 underline-offset-4 transition-colors hover:text-emerald-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                               >
                                 {bill.bill_number || "View invoice"}
                                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -1486,7 +1435,7 @@ export default function Dues() {
                               {formatCurrency(bill.grand_total)}
                             </td>
 
-                            <td
+                            <td className="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold text-emerald-700">{formatCurrency(bill.amount_paid)}</td><td className="whitespace-nowrap px-3 py-3 text-right text-xs font-semibold text-slate-700">{formatCurrency(bill.advance_adjusted)}</td><td
                               className="whitespace-nowrap px-3 py-3 text-right text-xs font-bold tabular-nums text-rose-600"
                             >
                               {formatCurrency(bill.amount_due)}
@@ -1498,7 +1447,7 @@ export default function Dues() {
                                   to={`/bills/${bill.id}`}
                                   aria-label={`View bill ${bill.bill_number || ""} for ${name}`}
                                   title="View bill"
-                                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-violet-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                                  className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                                 >
                                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                 </Link>
@@ -1506,8 +1455,9 @@ export default function Dues() {
                                 <Button
                                   type="button"
                                   size="sm"
+                                  data-primary
                                   onClick={() => openPayment(bill)}
-                                  className="h-8 rounded-xl border border-violet-100 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                                  className="h-8 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                                 >
                                   Record payment
                                 </Button>
@@ -1522,7 +1472,7 @@ export default function Dues() {
 
                 {/* Mobile cards */}
                 <div
-                  className={`divide-y divide-[#eeecf5] transition-opacity md:hidden ${
+                  className={`dues-cards transition-opacity ${view === "table" ? "hidden" : view === "cards" ? "grid" : "grid lg:hidden"} ${
                     refreshing ? "opacity-60" : "opacity-100"
                   }`}
                 >
@@ -1533,19 +1483,19 @@ export default function Dues() {
                     const overdue = getDueState(bill.due_date, today) === "overdue"
 
                     return (
-                      <div key={bill.id} className="space-y-3 p-4">
+                      <div key={bill.id} className="dues-mobile-card space-y-3 p-3">
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex min-w-0 items-center gap-3">
-                            <CustomerAvatar
+                            <Link className="dues-profile shrink-0" aria-label={`Open customer ${name}`} to={bill.customer_id ? `/customers/${bill.customer_id}` : `/bills/${bill.id}`}><CustomerAvatar
                               name={name}
                               photo={bill.customers?.photo_url}
                               className="h-10 w-10"
                               fallbackClassName={AVATAR_COLORS[index % AVATAR_COLORS.length]}
-                            />
+                            /></Link>
                             <div className="min-w-0">
                               <Link
-                                to={`/bills/${bill.id}`}
-                                className="block truncate text-sm font-bold text-slate-800 hover:text-emerald-700"
+                                to={bill.customer_id ? `/customers/${bill.customer_id}` : `/bills/${bill.id}`}
+                                className="dues-profile block truncate text-sm font-bold text-slate-800 hover:text-emerald-700"
                               >
                                 {name}
                               </Link>
@@ -1553,7 +1503,7 @@ export default function Dues() {
                                 <Link
                                   to={`/bills/${bill.id}`}
                                   aria-label={`Open invoice ${bill.bill_number || ""}`}
-                                  className="inline-flex items-center gap-1 font-semibold text-violet-700 underline-offset-4 hover:text-emerald-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                                  className="inline-flex items-center gap-1 font-semibold text-slate-700 underline-offset-4 hover:text-emerald-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                                 >
                                   {bill.bill_number || "View invoice"}
                                   <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -1567,7 +1517,7 @@ export default function Dues() {
                           <StatusPill status={status} />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#f9f8ff] p-3">
+                        <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#f5f7f4] p-3">
                           <div>
                             <p className="text-[11px] text-slate-500">Due date</p>
                             <p className="mt-0.5 text-xs font-semibold text-slate-800">
@@ -1591,11 +1541,11 @@ export default function Dues() {
                           </div>
                         </div>
 
-                        <div className="flex gap-2">
+                        <div className="grid grid-cols-2 gap-2 text-xs"><div className="text-slate-500">Paid <strong className="block text-emerald-700">{formatCurrency(bill.amount_paid)}</strong></div><div className="text-slate-500">Adjusted <strong className="block text-slate-700">{formatCurrency(bill.advance_adjusted)}</strong></div></div><div className="flex flex-wrap gap-2">
                           <Button
                             asChild
                             variant="outline"
-                            className="h-10 w-10 shrink-0 rounded-xl border-violet-200 bg-white p-0 text-slate-600 shadow-sm transition-colors hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
+                            className="h-10 w-10 shrink-0 rounded-full border-slate-200 bg-white p-0 text-slate-600 shadow-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-500"
                           >
                             <Link
                               to={`/bills/${bill.id}`}
@@ -1607,8 +1557,9 @@ export default function Dues() {
                           <ReminderButton bill={bill} shopName={currentShop.name} full />
                           <Button
                             type="button"
-                            onClick={() => openPayment(bill)}
-                            className="h-10 flex-1 rounded-xl border border-violet-100 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-emerald-600"
+                            data-primary
+                                  onClick={() => openPayment(bill)}
+                            className="h-10 flex-1 rounded-full border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-slate-500"
                           >
                             Record payment
                           </Button>
@@ -1619,7 +1570,7 @@ export default function Dues() {
                 </div>
 
                 {/* Pagination */}
-                <div className="flex flex-col gap-3 border-t border-[#eeecf5] bg-white/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-col gap-3 border-t border-[#e5e7e3] bg-white/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   <p className="text-xs font-medium text-slate-600" aria-live="polite">
                     Showing{" "}
@@ -1641,7 +1592,7 @@ export default function Dues() {
                         setPageSize(Number(event.target.value))
                         setPage(1)
                       }}
-                      className="h-9 rounded-xl border border-violet-100 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                      className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
                     >
                       {PAGE_SIZES.map((size) => (
                         <option key={size} value={size}>
@@ -1664,7 +1615,7 @@ export default function Dues() {
                         aria-label="Previous page"
                         disabled={currentPage <= 1}
                         onClick={() => setPage(Math.max(1, currentPage - 1))}
-                        className="h-10 w-10 rounded-xl border border-violet-200 bg-white p-0 text-slate-600 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:pointer-events-none disabled:opacity-40"
+                        className="h-10 w-10 rounded-full border border-slate-200 bg-white p-0 text-slate-600 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:pointer-events-none disabled:opacity-40"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </Button>
@@ -1686,10 +1637,10 @@ export default function Dues() {
                             aria-label={`Page ${item}`}
                             aria-current={currentPage === item ? "page" : undefined}
                             onClick={() => setPage(item)}
-                            className={`h-10 min-w-10 rounded-xl border px-3 text-sm font-semibold shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
+                            className={`h-10 min-w-10 rounded-full border px-3 text-sm font-semibold shadow-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 focus-visible:ring-offset-2 ${
                               currentPage === item
-                                ? "border-violet-100 bg-white text-slate-700 hover:bg-violet-50"
-                                : "border-violet-200 bg-white/90 text-slate-700 hover:bg-violet-50"
+                                ? "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                             }`}
                           >
                             {item}
@@ -1704,7 +1655,7 @@ export default function Dues() {
                         aria-label="Next page"
                         disabled={currentPage >= totalPages}
                         onClick={() => setPage(Math.min(totalPages, currentPage + 1))}
-                        className="h-10 w-10 rounded-xl border border-violet-200 bg-white p-0 text-slate-600 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 disabled:pointer-events-none disabled:opacity-40"
+                        className="h-10 w-10 rounded-full border border-slate-200 bg-white p-0 text-slate-600 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:pointer-events-none disabled:opacity-40"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </Button>
@@ -1721,17 +1672,17 @@ export default function Dues() {
         <div className="space-y-4">
           {/* COLLECTION PROGRESS */}
 
-          <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
+          <Card className="dues-panel min-w-0 overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-none">
             <SectionHeader
               icon={Wallet}
               title="Recovery progress"
               description="Already paid vs still pending on these bills."
             />
 
-            <CardContent className="p-4 sm:p-5">
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
+            <CardContent className="p-3 sm:p-4">
+              <div className="rounded-xl border border-slate-200 bg-[#f5f6f3] p-3">
                 <p className="text-xs font-semibold text-emerald-800">Recovered so far</p>
-                <p className="mt-2 text-[30px] font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
+                <p className="mt-2 text-[24px] font-semibold leading-none tracking-tight text-slate-900 tabular-nums">
                   {recoveredRate}%
                 </p>
                 <p className="mt-1.5 text-xs text-slate-600">
@@ -1749,7 +1700,7 @@ export default function Dues() {
                   aria-valuenow={recoveredRate}
                 >
                   <div
-                    className="h-full rounded-full bg-emerald-600 transition-all duration-500"
+                    className="h-full rounded-full bg-[#718c43] transition-all duration-500"
                     style={{ width: `${recoveredRate}%` }}
                   />
                 </div>
@@ -1759,14 +1710,14 @@ export default function Dues() {
 
           {/* AGING ANALYSIS */}
 
-          <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
+          <Card className="dues-panel min-w-0 overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-none">
             <SectionHeader
               icon={Layers}
               title="Aging analysis"
               description="How long your dues have been pending."
             />
 
-            <CardContent className="space-y-4 p-4 sm:p-5">
+            <CardContent className="space-y-4 p-3 sm:p-4">
               {stats.aging.map((bucket) => {
                 const pct =
                   stats.agingTotal > 0 ? Math.round((bucket.amount / stats.agingTotal) * 100) : 0
@@ -1810,7 +1761,7 @@ export default function Dues() {
 
           {/* DUES BREAKDOWN */}
 
-          <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
+          <Card className="dues-panel min-w-0 overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-none">
             <SectionHeader
               icon={CalendarClock}
               title="Dues breakdown"
@@ -1855,7 +1806,7 @@ export default function Dues() {
 
           {/* TOP CUSTOMERS */}
 
-          <Card className="overflow-hidden rounded-2xl border border-slate-200/60 bg-white shadow-sm shadow-slate-900/[0.04]">
+          <Card className="dues-panel min-w-0 overflow-hidden rounded-[16px] border border-slate-200 bg-white shadow-none">
             <SectionHeader
               icon={Users}
               title="Top customers"
@@ -1873,15 +1824,15 @@ export default function Dues() {
                 </div>
               </div>
             ) : (
-              <ul className="divide-y divide-[#eeecf5]">
+              <ul className="divide-y divide-[#e5e7e3]">
                 {topCustomers.map((customer, index) => (
-                  <li key={customer.key} className="flex min-w-0 items-center gap-3 px-4 py-4 transition-colors hover:bg-[#faf9ff] sm:px-5">
+                  <li key={customer.key} className="flex min-w-0 items-center gap-3 px-4 py-4 transition-colors hover:bg-[#f5f6f3] sm:px-5">
                     <div className="flex min-w-0 flex-1 items-center gap-3">
                       <CustomerAvatar
                         name={customer.name}
                         photo={customer.photo}
                         className="h-11 w-11"
-                        fallbackClassName="bg-violet-100 text-violet-700"
+                        fallbackClassName="bg-slate-100 text-slate-700"
                       />
 
                       <div className="min-w-0 flex-1">
@@ -1921,7 +1872,7 @@ export default function Dues() {
                           document.getElementById("customer-dues-list")?.scrollIntoView({ behavior: "smooth", block: "start" })
                         }}
                         title={`View dues for ${customer.name}`}
-                        className="h-9 shrink-0 rounded-xl border-violet-100 bg-white px-3 text-xs font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+                        className="h-9 shrink-0 rounded-full border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
                         View dues
                       </Button>
@@ -1963,29 +1914,31 @@ export default function Dues() {
           if (!open) closePayment()
         }}
       >
-        <DialogContent className="max-w-[440px] gap-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-0 shadow-xl shadow-slate-900/10">
+        <DialogContent className="dues-payment-dialog flex max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] max-w-[460px] flex-col overflow-hidden rounded-[20px] border border-slate-200 bg-white p-0 shadow-xl gap-0">
           {/* Header */}
-          <div className="border-b border-emerald-100 bg-gradient-to-br from-emerald-50/70 via-white to-white px-6 pb-5 pt-6">
+          <div className="shrink-0 border-b border-slate-100 px-4 py-4 sm:px-5">
             <DialogHeader className="space-y-1.5 text-left">
-              <DialogTitle className="text-[19px] font-bold tracking-tight text-slate-900">
+              <DialogTitle className="flex items-center gap-2.5 pr-8 text-[17px] font-semibold tracking-tight text-slate-900">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700"><Wallet className="h-5 w-5" aria-hidden="true" /></span>
                 Record payment
               </DialogTitle>
               <DialogDescription className="text-[13px] leading-relaxed text-slate-500">
-                Collect payment against this outstanding bill.
+                Choose an amount and payment method.
               </DialogDescription>
             </DialogHeader>
           </div>
 
           {payBill && (
-            <form onSubmit={handlePayment} className="space-y-5 px-6 py-5">
+            <form onSubmit={handlePayment} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
               {/* Customer + bill summary */}
-              <div className="overflow-hidden rounded-xl border border-emerald-100 bg-emerald-50/40">
+              <div className="overflow-hidden rounded-[16px] border border-slate-200 bg-[#f5f6f3]">
                 <div className="flex items-center gap-3.5 px-4 py-3.5">
                   <CustomerAvatar
                     name={payBill.customers?.name || "Walk-in customer"}
                     photo={payBill.customers?.photo_url}
                     className="h-11 w-11 ring-2 ring-white"
-                    fallbackClassName="bg-violet-100 text-violet-700"
+                    fallbackClassName="bg-slate-100 text-slate-700"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[14px] font-semibold text-slate-900">
@@ -2005,28 +1958,28 @@ export default function Dues() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 divide-x divide-emerald-100 border-t border-emerald-100 bg-white">
-                  <div className="px-3 py-3 text-center">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                <div className="grid grid-cols-3 divide-x divide-slate-100 border-t border-slate-100 bg-white">
+                  <div className="min-w-0 px-2 py-2.5 text-center">
+                    <p className="text-[11px] font-medium text-slate-500">
                       Bill total
                     </p>
-                    <p className="mt-1 text-[13px] font-semibold tabular-nums text-slate-800">
+                    <p className="mt-1 break-words text-[13px] font-semibold tabular-nums text-slate-800">
                       {formatCurrency(payBill.grand_total)}
                     </p>
                   </div>
-                  <div className="px-3 py-3 text-center">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                  <div className="min-w-0 px-2 py-2.5 text-center">
+                    <p className="text-[11px] font-medium text-slate-500">
                       Paid
                     </p>
-                    <p className="mt-1 text-[13px] font-semibold tabular-nums text-slate-800">
+                    <p className="mt-1 break-words text-[13px] font-semibold tabular-nums text-slate-800">
                       {formatCurrency(payBill.amount_paid)}
                     </p>
                   </div>
-                  <div className="px-3 py-3 text-center">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">
+                  <div className="min-w-0 px-2 py-2.5 text-center">
+                    <p className="text-[11px] font-medium text-slate-500">
                       Pending
                     </p>
-                    <p className="mt-1 text-[13px] font-semibold tabular-nums text-rose-600">
+                    <p className="mt-1 break-words text-[13px] font-semibold tabular-nums text-rose-600">
                       {formatCurrency(payBill.amount_due)}
                     </p>
                   </div>
@@ -2056,10 +2009,9 @@ export default function Dues() {
                     max={num(payBill.amount_due)}
                     step="0.01"
                     required
-                    autoFocus
                     value={payAmount}
                     onChange={(event) => setPayAmount(event.target.value)}
-                    className={`h-12 rounded-xl bg-white pl-8 pr-4 text-[16px] font-semibold tabular-nums shadow-sm focus-visible:ring-emerald-500/20 ${Number(payAmount) > num(payBill.amount_due) ? "border-rose-300 focus-visible:border-rose-400" : "border-slate-200 focus-visible:border-emerald-400"}`}
+                    className={`h-12 rounded-full bg-white pl-8 pr-4 text-[16px] font-semibold tabular-nums shadow-none focus-visible:ring-emerald-500/20 ${Number(payAmount) > num(payBill.amount_due) ? "border-rose-300 focus-visible:border-rose-400" : "border-slate-200 focus-visible:border-emerald-400"}`}
                     placeholder="0.00"
                   />
                 </div>
@@ -2073,7 +2025,7 @@ export default function Dues() {
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2">
+                <div className="grid grid-cols-3 gap-2">
                   {[0.25, 0.5, 1].map((fraction) => {
                     const value = Math.round(num(payBill.amount_due) * fraction * 100) / 100
                     const active = Number(payAmount) === value
@@ -2082,9 +2034,9 @@ export default function Dues() {
                         key={fraction}
                         type="button"
                         onClick={() => setPayAmount(String(value))}
-                        className={`rounded-xl border px-3 py-1.5 text-[12px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                        className={`min-h-9 rounded-full border px-2 py-1.5 text-[12px] font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                           active
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 shadow-sm"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 shadow-none"
                             : "border-slate-200 bg-white text-slate-700 hover:bg-emerald-50"
                         }`}
                       >
@@ -2095,21 +2047,16 @@ export default function Dues() {
                 </div>
               </div>
 
-              {/* Payment mode */}
-              <div className="space-y-2.5">
-                <Label className="text-[13px] font-medium text-slate-700">Payment mode</Label>
-                <Select value={payMode} onValueChange={setPayMode}>
-                  <SelectTrigger className="h-11 rounded-xl border-slate-200 bg-white shadow-sm focus:ring-emerald-500/20">
-                    <SelectValue placeholder="Select payment mode" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAYMENT_MODES.map((mode) => (
-                      <SelectItem key={mode} value={mode}>
-                        {mode}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              {/* Payment mode — native select avoids nested portal clipping */}
+              <div className="space-y-2">
+                <Label htmlFor="payment-mode" className="text-[13px] font-semibold text-slate-700">Payment mode</Label>
+                <div className="relative">
+                  <Wallet className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                  <select id="payment-mode" value={payMode} onChange={(event) => setPayMode(event.target.value)} disabled={saving} required className="h-12 w-full min-w-0 cursor-pointer appearance-none rounded-full border border-slate-200 bg-white pl-11 pr-10 text-sm font-medium text-slate-700 outline-none transition-colors hover:border-slate-300 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50">
+                    {PAYMENT_MODES.map((mode) => <option key={mode} value={mode}>{mode}</option>)}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+                </div>
               </div>
 
               {/* Live balance preview */}
@@ -2129,21 +2076,22 @@ export default function Dues() {
                 </div>
               )}
 
+              </div>
               {/* Actions */}
-              <div className="flex gap-3 pt-1">
+              <div className="flex shrink-0 gap-2 border-t border-slate-100 bg-white px-4 py-3 sm:px-5">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={closePayment}
                   disabled={saving}
-                  className="h-11 flex-1 rounded-xl border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="min-h-11 h-auto min-w-0 flex-1 rounded-full border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={saving || !payAmount || Number(payAmount) <= 0 || Number(payAmount) > num(payBill.amount_due)}
-                  className="h-11 flex-[1.4] rounded-xl border border-violet-100 bg-white px-5 text-sm font-semibold text-slate-700 shadow-sm transition-colors hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
+                  className="min-h-11 h-auto min-w-0 flex-[1.4] whitespace-normal rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-700 shadow-none transition-colors hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:opacity-50"
                 >
                   {saving ? (
                     <>

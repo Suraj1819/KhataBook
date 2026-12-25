@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useMemo, useState, useLayoutEffect, useRef, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { useShop } from "@/contexts/ShopContext"
 import { BUSINESS_TYPES } from "@/lib/utils"
@@ -151,7 +151,7 @@ const AVATAR_COLORS = [
   "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
   "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-400",
   "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400",
-  "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400",
+  "bg-slate-100 text-slate-700 dark:bg-[#191d1a]/30 dark:text-slate-400",
 ]
 
 const GSTIN_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/
@@ -159,7 +159,7 @@ const MOBILE_PATTERN = /^(\+?91)?[6-9]\d{9}$/
 
 // Shared look for every non-destructive action button
 const outlineBtn =
-  "rounded-xl border-violet-200 bg-white text-slate-700 shadow-sm hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+  "rounded-full border-slate-200 bg-white text-slate-700 shadow-none hover:bg-slate-50 dark:border-[#343b35] dark:bg-[#222824] dark:text-slate-200 dark:hover:bg-slate-700"
 
 function getInitials(name) {
   return (
@@ -225,43 +225,34 @@ const SUMMARY_TONES = {
   blue: { icon: "bg-blue-100/80 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400", accent: "text-blue-700 dark:text-blue-400" },
   pink: { icon: "bg-pink-100/80 text-pink-700 dark:bg-pink-900/30 dark:text-pink-400", accent: "text-pink-700 dark:text-pink-400" },
   amber: { icon: "bg-amber-100/80 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400", accent: "text-amber-700 dark:text-amber-400" },
-  purple: { icon: "bg-violet-100/80 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400", accent: "text-violet-700 dark:text-violet-400" },
+  purple: { icon: "bg-slate-100/80 text-slate-700 dark:bg-[#191d1a]/30 dark:text-slate-400", accent: "text-slate-700 dark:text-slate-400" },
 }
 
 function SummaryCard({ label, value, detail, icon: Icon, tone = "green" }) {
   const style = SUMMARY_TONES[tone]
 
   return (
-    <Card className="overflow-hidden rounded-[20px] border border-white/80 bg-white/80 shadow-[0_4px_15px_rgba(80,65,130,0.07)] backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
-      <CardContent className="flex min-w-0 items-center gap-4 p-4 sm:p-5">
-        <div
-          className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full ${style.icon}`}
-        >
-          <Icon className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600 dark:text-slate-400">{label}</p>
-          <h3 className="mt-1.5 truncate text-[23px] font-bold leading-tight tracking-tight text-[#151934] tabular-nums dark:text-slate-100">
-            {value}
-          </h3>
-          <p className={`mt-1.5 truncate text-xs font-semibold ${style.accent}`}>{detail}</p>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="settings-metric min-w-0 p-3 sm:p-4">
+      <div className="flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <Icon className={`h-4 w-4 shrink-0 ${style.accent}`} aria-hidden="true" />
+        <span>{label}</span>
+      </div>
+      <h3 className="mt-2 break-words text-lg font-semibold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-xl">{value}</h3>
+      <p className="mt-1 hidden text-xs text-slate-500 dark:text-slate-400 sm:block">{detail}</p>
+    </div>
   )
 }
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#eae7f4] px-5 py-4 dark:border-slate-800">
+    <div className="flex items-center justify-between gap-3 border-b border-[#e2e5e0] px-5 py-4 dark:border-[#343b35]">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
           <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
-          <h2 className="text-[16px] font-bold tracking-tight text-[#171a36] dark:text-slate-100">{title}</h2>
+          <h2 className="text-[16px] font-bold tracking-tight text-[#17201b] dark:text-slate-100">{title}</h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>
         </div>
       </div>
@@ -304,7 +295,7 @@ function CompletenessBar({ shop, showMissing = false }) {
         </span>
       </div>
       <div
-        className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+        className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-[#222824]"
         role="progressbar"
         aria-label={`${shop.name} profile completeness`}
         aria-valuemin={0}
@@ -336,7 +327,7 @@ function ActivePill() {
 
 function TypePill({ children }) {
   return (
-    <span className="inline-flex items-center rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10px] font-bold text-violet-700 dark:border-violet-800 dark:bg-violet-900/30 dark:text-violet-400">
+    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 dark:border-[#343b35] dark:bg-[#191d1a]/30 dark:text-slate-400">
       {children || "General Store"}
     </span>
   )
@@ -350,7 +341,7 @@ function ShopActions({ shop, isActive, onSelect, onEdit, onDelete }) {
           type="button"
           variant="outline"
           onClick={() => onSelect(shop)}
-          className={`h-9 flex-1 gap-1.5 px-3 text-xs font-semibold sm:flex-none ${outlineBtn}`}
+          className={`h-10 flex-1 gap-1.5 px-3 text-xs font-semibold sm:flex-none ${outlineBtn}`}
         >
           <Check className="h-3.5 w-3.5" aria-hidden="true" />
           Select shop
@@ -364,7 +355,7 @@ function ShopActions({ shop, isActive, onSelect, onEdit, onDelete }) {
         onClick={() => onEdit(shop)}
         aria-label={`Edit ${shop.name}`}
         title="Edit shop"
-        className={`h-9 w-9 ${outlineBtn}`}
+        className={`h-10 w-10 shrink-0 ${outlineBtn}`}
       >
         <Pencil className="h-4 w-4" />
       </Button>
@@ -376,7 +367,7 @@ function ShopActions({ shop, isActive, onSelect, onEdit, onDelete }) {
         onClick={() => onDelete(shop)}
         aria-label={`Delete ${shop.name}`}
         title="Delete shop"
-        className="h-9 w-9 rounded-xl border-rose-200 bg-white text-rose-700 shadow-sm hover:bg-rose-50 dark:border-rose-900/50 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-900/30"
+        className="h-10 w-10 shrink-0 rounded-full border-rose-200 bg-white text-rose-700 shadow-none hover:bg-rose-50 dark:border-rose-900/50 dark:bg-[#222824] dark:text-rose-400 dark:hover:bg-rose-900/30"
       >
         <Trash2 className="h-4 w-4" />
       </Button>
@@ -389,7 +380,7 @@ function ShopLogo({ shop, index = 0, active = false, size = "md" }) {
   return (
     <div className={`relative flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full font-bold ${
       active
-        ? "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300"
+        ? "bg-slate-100 text-slate-700 dark:bg-[#191d1a]/40 dark:text-slate-300"
         : AVATAR_COLORS[index % AVATAR_COLORS.length]
     }`}>
       {shop.logo_url ? (
@@ -406,16 +397,16 @@ function ShopCard({ shop, index, isActive, onSelect, onEdit, onDelete }) {
 
   return (
     <Card
-      className={`flex h-full flex-col overflow-hidden rounded-[20px] border bg-white/90 shadow-[0_4px_15px_rgba(80,65,130,0.07)] transition-shadow hover:shadow-[0_8px_24px_rgba(80,65,130,0.12)] dark:bg-slate-900 ${
-        isActive ? "border-violet-300 ring-1 ring-violet-200 dark:border-violet-700 dark:ring-violet-900/50" : "border-white/80 dark:border-slate-800"
+      className={`flex h-full flex-col overflow-hidden rounded-[16px] border bg-white shadow-none  shadow-none dark:bg-[#191d1a] ${
+        isActive ? "border-slate-300 ring-1 ring-slate-200 dark:border-[#343b35] dark:ring-slate-900/50" : "border-[#e2e5e0] dark:border-[#343b35]"
       }`}
     >
-      <CardContent className="flex h-full flex-col gap-4 p-5">
+      <CardContent className="flex h-full flex-col gap-3 p-4">
         <div className="flex items-start gap-3">
           <ShopLogo shop={shop} index={index} active={isActive} />
 
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-bold tracking-tight text-[#171a36] dark:text-slate-100">
+            <h3 className="truncate text-[15px] font-bold tracking-tight text-[#17201b] dark:text-slate-100">
               {shop.name}
             </h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -438,7 +429,7 @@ function ShopCard({ shop, index, isActive, onSelect, onEdit, onDelete }) {
 
         <div className="mt-auto space-y-4">
           <CompletenessBar shop={shop} />
-          <div className="border-t border-[#eeecf5] pt-4 dark:border-slate-800">
+          <div className="border-t border-[#e2e5e0] pt-4 dark:border-[#343b35]">
             <ShopActions
               shop={shop}
               isActive={isActive}
@@ -457,7 +448,7 @@ function ShopRow({ shop, index, isActive, onSelect, onEdit, onDelete }) {
   const location = getLocation(shop)
 
   return (
-    <div className="flex flex-col gap-4 p-4 transition-colors hover:bg-[#f9f8ff] sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:hover:bg-slate-800/50">
+    <div className="flex flex-col gap-4 p-4 transition-colors hover:bg-[#f5f6f3] sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:hover:bg-slate-800/50">
       <div className="flex min-w-0 items-center gap-3">
         <ShopLogo shop={shop} index={index} active={isActive} size="sm" />
 
@@ -501,7 +492,7 @@ function FieldInput({ id, label, required, error, className = "", ...props }) {
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
         {...props}
-        className={`h-11 rounded-xl border-slate-200 bg-white focus-visible:ring-emerald-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus-visible:ring-emerald-500 ${
+        className={`h-11 rounded-full border-slate-200 bg-white focus-visible:ring-emerald-600 dark:border-[#343b35] dark:bg-[#151916] dark:text-slate-100 dark:focus-visible:ring-emerald-500 ${
           error ? "border-rose-300 dark:border-rose-800" : ""
         } ${className}`}
       />
@@ -522,7 +513,7 @@ function FormSection({ icon: Icon, title, children }) {
         <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400">
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
         </div>
-        <h3 className="text-sm font-bold text-[#171a36] dark:text-slate-100">{title}</h3>
+        <h3 className="text-sm font-bold text-[#17201b] dark:text-slate-100">{title}</h3>
       </div>
       {children}
     </div>
@@ -534,6 +525,13 @@ function FormSection({ icon: Icon, title, children }) {
 ================================================== */
 
 export default function Settings() {
+  const pageRef = useRef(null)
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+    for (let el = pageRef.current; el; el = el.parentElement) {
+      if (el.scrollHeight > el.clientHeight) el.scrollTop = 0
+    }
+  }, [])
   const { shops, currentShop, createShop, updateShop, deleteShop, selectShop } = useShop()
 
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -544,6 +542,7 @@ export default function Settings() {
   const [logoFile, setLogoFile] = useState(null)
   const [logoPreview, setLogoPreview] = useState("")
   const [logoRemoved, setLogoRemoved] = useState(false)
+  useEffect(() => () => { if (logoPreview.startsWith("blob:")) URL.revokeObjectURL(logoPreview) }, [logoPreview])
 
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleteConfirm, setDeleteConfirm] = useState("")
@@ -719,6 +718,7 @@ export default function Settings() {
 
   async function handleSave(event) {
     event.preventDefault()
+    if (saving) return
 
     const nextErrors = validateForm(form)
     setErrors(nextErrors)
@@ -806,7 +806,7 @@ export default function Settings() {
   }
 
   async function confirmDelete() {
-    if (!deleteTarget) return
+    if (!deleteTarget || deleting || !deleteNameMatches) return
 
     setDeleting(true)
 
@@ -855,7 +855,21 @@ export default function Settings() {
   -------------------------------------------------- */
 
   return (
-    <div className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6 dark:bg-slate-950">
+    <div ref={pageRef} className="settings-page min-h-full w-full space-y-3 bg-[#f5f6f3] px-2.5 py-3 sm:px-4 sm:py-5 xl:px-6 dark:bg-[#101311]">
+      <style>{`
+        .settings-summary{border:1px solid #e2e5e0;border-radius:20px;overflow:hidden;background:white}
+        .settings-metric:nth-child(even){border-left:1px solid #e2e5e0}
+        .settings-metric:nth-child(n+3){border-top:1px solid #e2e5e0}
+        @media(min-width:1280px){.settings-metric:nth-child(n+2){border-left:1px solid #e2e5e0}.settings-metric:nth-child(n+3){border-top:0}}
+        .dark .settings-summary{background:#191d1a;border-color:#343b35}
+        .dark .settings-metric{border-color:#343b35}
+        .settings-page button,.settings-dialog button{border-radius:9999px;box-shadow:none}
+        .settings-dialog > button{width:36px;height:36px;display:grid;place-items:center;border:1px solid #e2e5e0}
+        .dark .settings-dialog > button{border-color:#343b35;color:#e2e8e0}
+        .settings-dialog input:not([type=file]),.settings-dialog [role=combobox]{border-radius:9999px}
+        .settings-dialog footer{flex-shrink:0}
+        @media(max-width:639px){.settings-page header p{display:none}.settings-page header{gap:10px}.settings-page header>button{width:100%}.settings-dialog{max-height:92dvh}.settings-dialog [role=combobox]{max-width:100%}}
+      `}</style>
       {/* PAGE HEADER */}
 
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -869,7 +883,7 @@ export default function Settings() {
             <span>Settings</span>
           </nav>
 
-          <h1 className="mt-1 text-[29px] font-bold tracking-tight text-[#171a39] sm:text-[32px] dark:text-slate-100">
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl dark:text-slate-100">
             Shop settings
           </h1>
 
@@ -886,7 +900,7 @@ export default function Settings() {
           type="button"
           variant="outline"
           onClick={openCreate}
-          className={`h-11 gap-2 self-start px-5 font-semibold lg:self-auto ${outlineBtn}`}
+          className="!bg-[#607b36] !text-white !border-[#607b36] hover:!bg-[#50682e] settings-primary h-11 gap-2 self-start rounded-full px-5 font-semibold lg:self-auto"
         >
           <Plus className="h-5 w-5" aria-hidden="true" />
           Add shop
@@ -897,7 +911,7 @@ export default function Settings() {
 
       <section
         aria-label="Shops overview"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4"
+        className="settings-summary grid grid-cols-2 gap-0 xl:grid-cols-4"
       >
         <SummaryCard
           label="Total shops"
@@ -934,7 +948,7 @@ export default function Settings() {
 
       {/* ACTIVE SHOP */}
 
-      <Card className="overflow-hidden rounded-[20px] border border-violet-200/70 bg-gradient-to-br from-violet-50/60 via-white to-white shadow-[0_5px_18px_rgba(80,65,130,0.07)] dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+      <Card className="overflow-hidden rounded-[16px] border border-slate-200/70 bg-gradient-    shadow-none dark:border-[#343b35]   ">
         {activeShop ? (
           <CardContent className="grid gap-5 p-5 sm:p-6 xl:grid-cols-[1.4fr_1fr]">
             <div className="flex min-w-0 gap-4">
@@ -942,7 +956,7 @@ export default function Settings() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="truncate text-xl font-bold tracking-tight text-[#171a36] dark:text-slate-100">
+                  <h2 className="truncate text-xl font-bold tracking-tight text-[#17201b] dark:text-slate-100">
                     {activeShop.name}
                   </h2>
                   <ActivePill />
@@ -966,7 +980,7 @@ export default function Settings() {
                         onClick={() => copyGstin(activeShop.gstin)}
                         aria-label="Copy GSTIN"
                         title="Copy GSTIN"
-                        className="rounded p-1 text-slate-400 hover:bg-violet-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                        className="rounded p-1 text-slate-400 hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
@@ -990,7 +1004,7 @@ export default function Settings() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#eae7f4] bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-900/50">
+            <div className="rounded-2xl border border-[#e2e5e0] bg-white p-4 dark:border-[#343b35] dark:bg-[#191d1a]/50">
               <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">Quick links for this shop</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 {[
@@ -1002,7 +1016,7 @@ export default function Settings() {
                   <Link
                     key={link.to}
                     to={link.to}
-                    className={`flex items-center gap-2.5 rounded-xl border p-3 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${outlineBtn}`}
+                    className={`flex items-center gap-2.5 rounded-full border p-3 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${outlineBtn}`}
                   >
                     <link.icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{link.label}</span>
@@ -1029,7 +1043,7 @@ export default function Settings() {
 
       {/* ALL SHOPS */}
 
-      <Card className="overflow-hidden rounded-[20px] border border-white/80 bg-white/85 shadow-[0_5px_18px_rgba(80,65,130,0.07)] backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/85">
+      <Card className="overflow-hidden rounded-[16px] border border-[#e2e5e0] bg-white shadow-none  dark:border-[#343b35] dark:bg-[#191d1a]/85">
         <SectionHeader
           icon={Store}
           title="All shops"
@@ -1056,7 +1070,7 @@ export default function Settings() {
               <div
                 role="group"
                 aria-label="Change layout"
-                className="inline-flex rounded-xl border border-violet-200 bg-white p-0.5 shadow-sm dark:border-slate-700 dark:bg-slate-800"
+                className="inline-flex rounded-full border border-slate-200 bg-white p-0.5 shadow-none dark:border-[#343b35] dark:bg-[#222824]"
               >
                 {[
                   { value: "grid", label: "Grid view", icon: LayoutGrid },
@@ -1069,10 +1083,10 @@ export default function Settings() {
                     aria-label={option.label}
                     title={option.label}
                     onClick={() => setView(option.value)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                       view === option.value
-                        ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-slate-100"
-                        : "text-slate-500 hover:bg-violet-50 dark:text-slate-400 dark:hover:bg-slate-700"
+                        ? "bg-white text-slate-900 shadow-none dark:bg-slate-700 dark:text-slate-100"
+                        : "text-slate-500 hover:bg-slate-50 dark:text-slate-400 dark:hover:bg-slate-700"
                     }`}
                   >
                     <option.icon className="h-4 w-4" />
@@ -1084,7 +1098,7 @@ export default function Settings() {
         />
 
         {/* Search and type chips */}
-        <div className="space-y-3 border-b border-[#eeecf5] px-4 py-4 sm:px-5 dark:border-slate-800">
+        <div className="space-y-3 border-b border-[#e2e5e0] px-4 py-4 sm:px-5 dark:border-[#343b35]">
           <div className="relative">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
@@ -1095,7 +1109,7 @@ export default function Settings() {
               onChange={(event) => setSearch(event.target.value)}
               aria-label="Search shops"
               placeholder="Search shop, mobile, city or GSTIN"
-              className="h-11 rounded-xl border-violet-100 bg-white pl-9 pr-9 shadow-sm focus-visible:ring-emerald-600 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100 dark:focus-visible:ring-emerald-500"
+              className="h-11 rounded-full border-slate-200 bg-white !pl-10 !pr-10 shadow-none focus-visible:ring-emerald-600 dark:border-[#343b35] dark:bg-[#151916] dark:text-slate-100 dark:focus-visible:ring-emerald-500"
             />
             {search && (
               <button
@@ -1126,14 +1140,14 @@ export default function Settings() {
                     onClick={() => setTypeFilter(type)}
                     className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
                       active
-                        ? "border-violet-300 bg-violet-100 text-violet-800 shadow-sm dark:border-violet-700 dark:bg-violet-900/40 dark:text-violet-300"
-                        : "border-violet-200 bg-white text-slate-700 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                        ? "border-slate-300 bg-slate-100 text-slate-800 shadow-none dark:border-[#343b35] dark:bg-[#191d1a]/40 dark:text-slate-300"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#343b35] dark:bg-[#222824] dark:text-slate-300 dark:hover:bg-slate-700"
                     }`}
                   >
                     {type === "all" ? "All types" : type}
                     <span
                       className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                        active ? "bg-white text-violet-800 dark:bg-violet-800/50 dark:text-violet-200" : "bg-violet-50 text-violet-700 dark:bg-slate-900 dark:text-slate-400"
+                        active ? "bg-white text-slate-800 dark:bg-[#222824]/50 dark:text-slate-200" : "bg-slate-50 text-slate-700 dark:bg-[#191d1a] dark:text-slate-400"
                       }`}
                     >
                       {count}
@@ -1148,7 +1162,7 @@ export default function Settings() {
         {/* Body */}
         {filteredShops.length === 0 ? (
           <div className="flex min-h-[300px] flex-col items-center justify-center px-5 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-600 dark:bg-[#191d1a]/30 dark:text-slate-400">
               {stats.total === 0 ? (
                 <Store className="h-7 w-7" aria-hidden="true" />
               ) : (
@@ -1185,7 +1199,7 @@ export default function Settings() {
             )}
           </div>
         ) : view === "grid" ? (
-          <div className="grid grid-cols-1 gap-4 p-4 sm:p-5 md:grid-cols-2 2xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 p-3 sm:p-4 md:grid-cols-2 2xl:grid-cols-3">
             {filteredShops.map((shop, index) => (
               <ShopCard
                 key={shop.id}
@@ -1199,7 +1213,7 @@ export default function Settings() {
             ))}
           </div>
         ) : (
-          <div className="divide-y divide-[#eeecf5] dark:divide-slate-800">
+          <div className="divide-y divide-[#e2e5e0] dark:divide-slate-800">
             {filteredShops.map((shop, index) => (
               <ShopRow
                 key={shop.id}
@@ -1218,10 +1232,10 @@ export default function Settings() {
       {/* ADD / EDIT SHOP DIALOG */}
 
       <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
-        <DialogContent className="max-h-[92vh] gap-0 overflow-hidden rounded-[20px] border-white/80 bg-white p-0 sm:max-w-[560px] dark:border-slate-800 dark:bg-slate-900">
-          <DialogHeader className="border-b border-[#eeecf5] bg-gradient-to-br from-violet-50 via-white to-white px-6 pb-5 pt-6 text-left dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900">
+        <DialogContent className="settings-dialog max-h-[92dvh] w-[calc(100%_-_24px)] gap-0 overflow-hidden rounded-[16px] border-[#e2e5e0] bg-white p-0 sm:max-w-[560px] dark:border-[#343b35] dark:bg-[#191d1a]">
+          <DialogHeader className="border-b border-[#e2e5e0] bg-gradient-    px-6 pb-5 pt-6 text-left dark:border-[#343b35]   ">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-700 text-white shadow-sm dark:bg-violet-600">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-700 text-white shadow-none dark:bg-slate-600">
                 {editing ? (
                   <Pencil className="h-5 w-5" aria-hidden="true" />
                 ) : (
@@ -1230,7 +1244,7 @@ export default function Settings() {
               </div>
 
               <div className="min-w-0 flex-1 pr-6">
-                <DialogTitle className="text-xl font-bold tracking-tight text-[#171a36] dark:text-slate-100">
+                <DialogTitle className="text-xl font-bold tracking-tight text-[#17201b] dark:text-slate-100">
                   {editing ? "Edit shop details" : "Create new shop"}
                 </DialogTitle>
                 <DialogDescription className="mt-1 dark:text-slate-400">
@@ -1242,11 +1256,11 @@ export default function Settings() {
             </div>
           </DialogHeader>
 
-          <form onSubmit={handleSave} noValidate className="flex max-h-[calc(92vh-130px)] flex-col">
-            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
+          <form onSubmit={handleSave} noValidate className="flex min-h-0 max-h-[calc(92dvh-120px)] flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6">
               <FormSection icon={Camera} title="Shop logo">
-                <div className="flex flex-col gap-4 rounded-2xl border border-violet-100 bg-violet-50/50 p-4 sm:flex-row sm:items-center dark:border-slate-800 dark:bg-slate-950/50">
-                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-violet-200 bg-white text-violet-600 shadow-sm dark:border-slate-700 dark:bg-slate-900 dark:text-violet-300">
+                <div className="flex flex-col gap-4 rounded-2xl border border-slate-100 bg-slate-50/50 p-4 sm:flex-row sm:items-center dark:border-[#343b35] dark:bg-[#151916]/50">
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white text-slate-600 shadow-none dark:border-[#343b35] dark:bg-[#191d1a] dark:text-slate-300">
                     {logoPreview ? (
                       <img src={logoPreview} alt="Shop logo preview" className="h-full w-full rounded-full object-cover" />
                     ) : (
@@ -1262,7 +1276,7 @@ export default function Settings() {
                         {logoPreview ? "Change logo" : "Choose image"}
                       </Button>
                       {logoPreview && (
-                        <Button type="button" variant="outline" disabled={saving} onClick={removeLogo} className="h-9 gap-2 rounded-xl border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900/50 dark:bg-slate-800 dark:text-rose-400">
+                        <Button type="button" variant="outline" disabled={saving} onClick={removeLogo} className="h-9 gap-2 rounded-full border-rose-200 bg-white px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 dark:border-rose-900/50 dark:bg-[#222824] dark:text-rose-400">
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
                         </Button>
@@ -1273,7 +1287,7 @@ export default function Settings() {
                 </div>
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5] dark:bg-slate-800" />
+              <div className="h-px bg-[#e2e5e0] dark:bg-[#222824]" />
 
               <FormSection icon={Building2} title="Basic information">
                 <FieldInput
@@ -1295,10 +1309,10 @@ export default function Settings() {
                     onValueChange={handleBusinessTypeChange}
                     disabled={saving}
                   >
-                    <SelectTrigger className="h-11 rounded-xl border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100">
+                    <SelectTrigger className="h-11 rounded-full border-slate-200 bg-white dark:border-[#343b35] dark:bg-[#151916] dark:text-slate-100">
                       <SelectValue placeholder="Select business type" />
                     </SelectTrigger>
-                    <SelectContent className="dark:border-slate-800 dark:bg-slate-900">
+                    <SelectContent className="rounded-xl border-slate-200 bg-white dark:border-[#343b35] dark:bg-[#191d1a]">
                       {businessTypeOptions.map((type) => (
                         <SelectItem key={type} value={type} className="dark:text-slate-200 dark:focus:bg-slate-800">
                           {type}
@@ -1324,7 +1338,7 @@ export default function Settings() {
                 )}
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5] dark:bg-slate-800" />
+              <div className="h-px bg-[#e2e5e0] dark:bg-[#222824]" />
 
               <FormSection icon={Phone} title="Contact and tax details">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1354,7 +1368,7 @@ export default function Settings() {
                 </div>
               </FormSection>
 
-              <div className="h-px bg-[#eeecf5] dark:bg-slate-800" />
+              <div className="h-px bg-[#e2e5e0] dark:bg-[#222824]" />
 
               <FormSection icon={MapPin} title="Business address">
                 <FieldInput
@@ -1400,7 +1414,7 @@ export default function Settings() {
               </FormSection>
             </div>
 
-            <DialogFooter className="flex-col-reverse gap-2 border-t border-[#eeecf5] bg-[#faf9ff] px-6 py-4 sm:flex-row sm:justify-end dark:border-slate-800 dark:bg-slate-900/50">
+            <DialogFooter className="flex-col-reverse gap-2 border-t border-[#e2e5e0] bg-[#f5f6f3] px-6 py-4 sm:flex-row sm:justify-end dark:border-[#343b35] dark:bg-[#191d1a]/50">
               <Button
                 type="button"
                 variant="outline"
@@ -1415,7 +1429,7 @@ export default function Settings() {
                 type="submit"
                 variant="outline"
                 disabled={saving}
-                className={`h-11 gap-2 px-6 font-semibold ${outlineBtn}`}
+                className="!bg-[#607b36] !text-white !border-[#607b36] hover:!bg-[#50682e] settings-primary h-11 gap-2 rounded-full px-6 font-semibold"
               >
                 {saving ? (
                   <>
@@ -1436,7 +1450,7 @@ export default function Settings() {
       {/* DELETE CONFIRMATION */}
 
       <Dialog open={!!deleteTarget} onOpenChange={closeDelete}>
-        <DialogContent className="max-w-[440px] gap-0 overflow-hidden rounded-[20px] border border-white/80 bg-white p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
+        <DialogContent className="settings-dialog w-[calc(100%_-_24px)] max-w-[440px] gap-0 overflow-hidden rounded-[16px] border border-[#e2e5e0] bg-white p-0 shadow-none dark:border-[#343b35] dark:bg-[#191d1a] dark:shadow-none">
           <div className="flex flex-col items-center px-6 py-6 text-center">
             <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100/80 text-rose-600 dark:bg-rose-900/30 dark:text-rose-400">
               <Trash2 className="h-7 w-7" aria-hidden="true" />
@@ -1461,12 +1475,12 @@ export default function Settings() {
                 placeholder="Shop name"
                 autoComplete="off"
                 disabled={deleting}
-                className="mt-1.5 h-11 rounded-xl border-rose-200 focus-visible:ring-rose-500 dark:border-rose-900/50 dark:bg-slate-950 dark:text-slate-100 dark:focus-visible:ring-rose-500/50"
+                className="mt-1.5 h-11 rounded-full border-rose-200 focus-visible:ring-rose-500 dark:border-rose-900/50 dark:bg-[#151916] dark:text-slate-100 dark:focus-visible:ring-rose-500/50"
               />
             </div>
           </div>
 
-          <DialogFooter className="flex flex-col gap-2 border-t border-[#eeecf5] bg-[#faf9ff] p-4 sm:flex-row sm:justify-end dark:border-slate-800 dark:bg-slate-900/50">
+          <DialogFooter className="flex flex-col gap-2 border-t border-[#e2e5e0] bg-[#f5f6f3] p-4 sm:flex-row sm:justify-end dark:border-[#343b35] dark:bg-[#191d1a]/50">
             <Button
               type="button"
               variant="outline"
@@ -1481,7 +1495,7 @@ export default function Settings() {
               variant="outline"
               onClick={confirmDelete}
               disabled={!deleteNameMatches || deleting}
-              className="h-10 w-full gap-2 rounded-xl border-rose-200 bg-white px-5 text-sm font-medium text-rose-700 shadow-sm hover:bg-rose-50 disabled:opacity-50 sm:w-auto dark:border-rose-900/50 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-900/30"
+              className="h-10 w-full gap-2 rounded-full border-rose-200 bg-white px-5 text-sm font-medium text-rose-700 shadow-none hover:bg-rose-50 disabled:opacity-50 sm:w-auto dark:border-rose-900/50 dark:bg-[#222824] dark:text-rose-400 dark:hover:bg-rose-900/30"
             >
               {deleting ? (
                 <>

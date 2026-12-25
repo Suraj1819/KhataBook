@@ -38,6 +38,10 @@ import {
 
 import {
   ArrowDownLeft,
+  Banknote,
+  Smartphone,
+  Landmark,
+  Minus,
   CalendarDays,
   Camera,
   CheckCircle2,
@@ -85,7 +89,7 @@ const AVATAR_COLORS = [
   "bg-amber-100 text-amber-700 dark:text-amber-300",
   "bg-teal-100 text-teal-700",
   "bg-orange-100 text-orange-700",
-  "bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300",
+  "bg-slate-100 dark:bg-[#171a19]/50 text-slate-700 dark:text-slate-300",
 ]
 
 const emptyItem = () => ({
@@ -160,7 +164,7 @@ function CustomerAvatar({ name, photoUrl, className = "h-10 w-10" }) {
   return (
     <div
       aria-label={`${name || "Customer"} profile`}
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/50 text-sm font-bold text-violet-700 dark:text-violet-300 ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 dark:bg-[#171a19]/50 text-sm font-bold text-slate-700 dark:text-slate-300 ${className}`}
     >
       <span aria-hidden="true">{getInitials(name)}</span>
       {photoUrl && (
@@ -180,12 +184,12 @@ function CustomerAvatar({ name, photoUrl, className = "h-10 w-10" }) {
 }
 
 const fieldClass =
-  "h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 text-sm text-slate-800 dark:text-slate-200 shadow-sm shadow-slate-900/[0.02] transition-all placeholder:text-slate-400 hover:border-violet-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-800"
+  "h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-3.5 text-sm text-slate-800 dark:text-slate-200 shadow-none transition-all placeholder:text-slate-400 hover:border-slate-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15 disabled:cursor-not-allowed disabled:bg-slate-50 dark:disabled:bg-slate-800"
 
 const labelClass = "text-[13px] font-medium text-slate-700 dark:text-slate-200"
 
 const cardClass =
-  "overflow-hidden rounded-[20px] border border-white/80 dark:border-slate-700 bg-white/85 dark:bg-slate-900/85 shadow-[0_5px_18px_rgba(80,65,130,0.07)] backdrop-blur-sm"
+  "overflow-hidden rounded-2xl border border-[#e2e5e0] dark:border-[#353c38] bg-white dark:bg-[#222624] shadow-none "
 
 /* ==================================================
    SMALL UI PIECES
@@ -194,26 +198,26 @@ const cardClass =
 const STAT_TONES = {
   green: "bg-emerald-100/80 text-emerald-700 dark:text-emerald-300",
   blue: "bg-blue-100/80 text-blue-700",
-  purple: "bg-violet-100/80 text-violet-700 dark:text-violet-300",
+  purple: "bg-slate-100/80 text-slate-700 dark:text-slate-300",
   pink: "bg-pink-100/80 text-pink-700",
 }
 
-function StatCard({ label, value, detail, icon: Icon, tone = "purple", valueClass = "text-[#171a36] dark:text-slate-100" }) {
+function StatCard({ label, value, detail, icon: Icon, tone = "purple", valueClass = "text-[#20251f] dark:text-slate-100" }) {
   return (
-    <Card className="rounded-[18px] border border-white/80 dark:border-slate-700 bg-white/75 dark:bg-slate-900/75 shadow-[0_3px_12px_rgba(80,65,130,0.06)]">
-      <CardContent className="flex min-w-0 items-center gap-3 p-3.5 sm:p-4">
+    <Card className="rounded-2xl border border-[#e2e5e0] dark:border-[#353c38] bg-white dark:bg-[#222624] shadow-none">
+      <CardContent className="flex min-w-0 items-center gap-2 p-2.5 sm:gap-3 sm:p-3">
         <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${STAT_TONES[tone]}`}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10 ${STAT_TONES[tone]}`}
         >
-          <Icon className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.9} aria-hidden="true" />
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600 dark:text-slate-300">{label}</p>
-          <p className={`mt-0.5 break-words text-xl font-bold tracking-tight tabular-nums ${valueClass}`}>
+          <p className="text-[11px] font-medium sm:text-[13px] text-slate-600 dark:text-slate-300">{label}</p>
+          <p className={`mt-0.5 break-words text-sm font-semibold tracking-tight tabular-nums sm:text-lg xl:text-xl ${valueClass}`}>
             {value}
           </p>
-          {detail && <p className="mt-0.5 truncate text-[11px] font-semibold text-slate-500 dark:text-slate-400">{detail}</p>}
+          {detail && <p className="mt-0.5 hidden truncate text-[11px] font-medium sm:block text-slate-500 dark:text-slate-400">{detail}</p>}
         </div>
       </CardContent>
     </Card>
@@ -222,14 +226,14 @@ function StatCard({ label, value, detail, icon: Icon, tone = "purple", valueClas
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#eae7f4] dark:border-slate-700 px-5 py-4">
+    <div className="flex items-center justify-between gap-3 border-b border-[#e2e5e0] dark:border-[#353c38] px-3 py-3 sm:px-4">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
           <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
-          <h2 className="text-[16px] font-bold tracking-tight text-[#171a36] dark:text-slate-100">{title}</h2>
+          <h2 className="text-sm font-semibold tracking-tight text-[#20251f] dark:text-slate-100">{title}</h2>
           {description && <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{description}</p>}
         </div>
       </div>
@@ -243,7 +247,7 @@ function Section({ title, description, icon, action, children, className = "" })
   return (
     <Card className={`${cardClass} ${className}`}>
       <SectionHeader icon={icon} title={title} description={description} action={action} />
-      <CardContent className="p-4 sm:p-5">{children}</CardContent>
+      <CardContent className="p-3 sm:p-4">{children}</CardContent>
     </Card>
   )
 }
@@ -278,10 +282,10 @@ function ChipButton({ children, onClick, active = false }) {
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${
+      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 ${
         active
-          ? "border-violet-200 dark:border-slate-700 bg-violet-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
-          : "border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-700"
+          ? "border-slate-200 dark:border-[#353c38] bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+          : "border-slate-100 dark:border-[#353c38] bg-white dark:bg-[#222624] text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
       }`}
     >
       {children}
@@ -295,7 +299,7 @@ function ToggleOption({ checked, onChange, title, description }) {
       className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 transition-colors ${
         checked
           ? "border-emerald-200 bg-emerald-50/60 dark:bg-emerald-950/40"
-          : "border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-violet-50/50 dark:hover:bg-slate-700"
+          : "border-slate-100 dark:border-[#353c38] bg-white dark:bg-[#222624] hover:bg-slate-50/50 dark:hover:bg-slate-700"
       }`}
     >
       <input
@@ -352,6 +356,18 @@ export default function CreateBill() {
   const { currentShop } = useShop()
   const navigate = useNavigate()
 
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" })
+      let parent = document.querySelector(".create-bill-page")?.parentElement
+      while (parent) {
+        if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) parent.scrollTop = 0
+        parent = parent.parentElement
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
   const today = getLocalDateString()
 
   const [customers, setCustomers] = useState([])
@@ -386,6 +402,9 @@ export default function CreateBill() {
 
   const [items, setItems] = useState([emptyItem()])
   const itemNameRefs = useRef([])
+  const [itemSearch, setItemSearch] = useState("")
+  const [clearItemsOpen, setClearItemsOpen] = useState(false)
+  const [itemView, setItemView] = useState("auto")
   const [discountMenuOpen, setDiscountMenuOpen] = useState(null)
 
   const [isInterstate, setIsInterstate] = useState(false)
@@ -471,11 +490,11 @@ export default function CreateBill() {
       const spaceBelow = viewportHeight - rect.bottom - 12
       const spaceAbove = rect.top - 12
       const openAbove = spaceBelow < 220 && spaceAbove > spaceBelow
-      const maxHeight = Math.max(140, Math.min(256, (openAbove ? spaceAbove : spaceBelow) - 8))
+      const maxHeight = Math.max(0, Math.min(256, (openAbove ? spaceAbove : spaceBelow) - 8))
 
       setCustomerDropdownPosition({
-        left: rect.left,
-        width: rect.width,
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(rect.width, window.innerWidth - 16) - 8)),
+        width: Math.min(rect.width, window.innerWidth - 16),
         top: openAbove ? Math.max(8, rect.top - maxHeight - 8) : rect.bottom + 8,
         maxHeight,
       })
@@ -779,6 +798,9 @@ export default function CreateBill() {
   }
 
   function addItem() {
+    setItemSearch("")
+    setItemSearch("")
+    setDiscountMenuOpen(null)
     setItems((previous) => [emptyItem(), ...previous])
     // Focus the new first row after React has committed the updated list.
     requestAnimationFrame(() => {
@@ -925,9 +947,9 @@ export default function CreateBill() {
           ? clamp(numberValue(item.custom_gst_percent), 0, 100)
           : clamp(numberValue(item.gst_percent), 0, 100)
 
-      const quantity = Math.max(0, numberValue(item.quantity))
+      const quantity = item.item_name.trim() ? Math.max(0, numberValue(item.quantity)) : 0
       const rate = Math.max(0, numberValue(item.rate))
-      const discount = getItemDiscountAmount(item)
+      const discount = item.item_name.trim() ? getItemDiscountAmount(item) : 0
 
       const calc = calculateItemAmounts({
         quantity: String(quantity),
@@ -1047,6 +1069,7 @@ export default function CreateBill() {
     advanceAvailable,
   ])
 
+  const quantityByUnit = Object.entries(items.filter(i => i.item_name.trim()).reduce((acc, i) => ({...acc, [i.unit]: (acc[i.unit] || 0) + Math.max(0, numberValue(i.quantity))}), {}))
   const namedItemCount = items.filter((item) => item.item_name.trim()).length
   const settledAmount = roundToTwo(calculated.amountPaid + calculated.advanceUsed)
   const paymentExceedsBill =
@@ -1421,7 +1444,7 @@ export default function CreateBill() {
 
   if (!currentShop) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-8 text-center">
+      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 dark:border-[#353c38] bg-white/80 dark:bg-[#222624]/80 p-8 text-center">
         <div className="max-w-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
             <Receipt className="h-7 w-7" aria-hidden="true" />
@@ -1440,7 +1463,7 @@ export default function CreateBill() {
   -------------------------------------------------- */
 
   return (
-    <div className="create-bill-page min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] dark:bg-slate-950 px-3 py-5 sm:px-5 lg:px-6">
+    <div className="create-bill-page min-h-full w-full space-y-3 bg-[#f5f6f3] dark:bg-[#171a19] px-2.5 py-3 sm:px-3 sm:py-5 xl:px-6">
       {/* PAGE HEADER */}
 
       <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
@@ -1462,7 +1485,7 @@ export default function CreateBill() {
             <span>Create bill</span>
           </nav>
 
-          <h1 className="mt-1 text-[29px] font-bold tracking-tight text-[#171a39] dark:text-slate-100 sm:text-[32px]">
+          <h1 className="mt-1 text-lg font-semibold tracking-tight text-[#20251f] dark:text-slate-100 sm:text-xl">
             Create bill
           </h1>
 
@@ -1477,7 +1500,7 @@ export default function CreateBill() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex h-11 items-center gap-2 rounded-xl border border-violet-100 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm">
+          <div className="inline-flex h-11 items-center gap-2 rounded-xl border border-slate-100 dark:border-[#353c38] bg-white dark:bg-[#222624] px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none">
             <CalendarDays className="h-4 w-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
             <span>Today, {formatDate(today)}</span>
           </div>
@@ -1489,7 +1512,7 @@ export default function CreateBill() {
             disabled={refreshing || loadingCustomers}
             aria-label={refreshing ? "Refreshing create bill data" : "Refresh create bill data"}
             title="Refresh"
-            className="gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+            className="gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} aria-hidden="true" />
             <span className="text-sm font-medium">{refreshing ? "Refreshing..." : "Refresh"}</span>
@@ -1499,7 +1522,7 @@ export default function CreateBill() {
             type="button"
             variant="outline"
             onClick={() => navigate(-1)}
-            className="h-11 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+            className="h-11 gap-2 rounded-xl border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             Back
@@ -1511,7 +1534,7 @@ export default function CreateBill() {
 
       <section
         aria-label="Bill overview"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4"
+        className="cb-overview grid grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
           label="Items"
@@ -1544,7 +1567,7 @@ export default function CreateBill() {
           detail={dueDate ? `Due on ${formatDate(dueDate)}` : "No due date set"}
           icon={IndianRupee}
           tone="pink"
-          valueClass={calculated.amountDue > 0 ? "text-rose-600 dark:text-rose-300" : "text-[#171a36] dark:text-slate-100"}
+          valueClass={calculated.amountDue > 0 ? "text-rose-600 dark:text-rose-300" : "text-[#20251f] dark:text-slate-100"}
         />
       </section>
 
@@ -1633,7 +1656,7 @@ export default function CreateBill() {
           }
         }}
       >
-        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_350px]">
+        <div className="cb-workspace grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_350px]">
           {/* LEFT COLUMN */}
 
           <div className="min-w-0 space-y-4">
@@ -1648,7 +1671,7 @@ export default function CreateBill() {
                 <Button
                   type="button"
                   onClick={openAddCustomerDialog}
-                  className="shrink-0 gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                  className="shrink-0 gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   <Plus className="h-4 w-4" />
                   Add customer
@@ -1657,7 +1680,7 @@ export default function CreateBill() {
             >
               <div ref={customerBoxRef} className="relative z-30">
                 {selectedCustomer ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-violet-100 dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/80 p-3.5">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-[#353c38] bg-[#f7f8f5] dark:bg-slate-800/80 p-3.5">
                     <div className="flex min-w-0 items-center gap-3">
                       <CustomerAvatar
                         name={selectedCustomer.name}
@@ -1691,7 +1714,7 @@ export default function CreateBill() {
                       variant="outline"
                       size="sm"
                       aria-label="Change customer"
-                      className="shrink-0 gap-1.5 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                      className="shrink-0 gap-1.5 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                       onClick={() => {
                         setCustomerId("")
                         setCustomerSearch("")
@@ -1743,7 +1766,7 @@ export default function CreateBill() {
                             width: customerDropdownPosition.width,
                             maxHeight: customerDropdownPosition.maxHeight,
                           }}
-                          className="z-[9999] overflow-y-auto rounded-xl border border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-[0_12px_32px_rgba(80,65,130,0.18)]"
+                          className="z-[9999] overflow-y-auto rounded-xl border border-slate-100 dark:border-[#353c38] bg-white dark:bg-[#222624] shadow-none"
                         >
                           {loadingCustomers ? (
                             <div className="flex items-center justify-center gap-2 px-3 py-6 text-sm text-slate-500 dark:text-slate-400">
@@ -1760,7 +1783,7 @@ export default function CreateBill() {
                                   setCustomerSearch("")
                                   setCustomerDropdownOpen(false)
                                 }}
-                                className="flex w-full items-center justify-between gap-3 border-b border-[#eeecf5] dark:border-slate-700 px-4 py-3 text-left transition-colors last:border-0 hover:bg-[#f9f8ff] dark:hover:bg-slate-700"
+                                className="flex w-full items-center justify-between gap-3 border-b border-[#e2e5e0] dark:border-[#353c38] px-4 py-3 text-left transition-colors last:border-0 hover:bg-[#f5f6f3] dark:hover:bg-slate-700"
                               >
                                 <div className="flex min-w-0 items-center gap-3">
                                   <CustomerAvatar
@@ -1798,7 +1821,7 @@ export default function CreateBill() {
                                 type="button"
                                 size="sm"
                                 onClick={openAddCustomerDialog}
-                                className="mt-3 gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                                className="mt-3 gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                               >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add customer
@@ -1887,7 +1910,7 @@ export default function CreateBill() {
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Add any additional information…"
                     rows={3}
-                    className="resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-sm text-slate-800 dark:text-slate-200 shadow-sm shadow-slate-900/[0.02] transition-all placeholder:text-slate-400 hover:border-violet-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15"
+                    className="resize-none rounded-xl border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-3.5 py-3 text-sm text-slate-800 dark:text-slate-200 shadow-none transition-all placeholder:text-slate-400 hover:border-slate-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15"
                   />
                 </FormField>
               </div>
@@ -1905,273 +1928,36 @@ export default function CreateBill() {
                   variant="outline"
                   size="sm"
                   onClick={addItem}
-                  className="shrink-0 gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                  className="shrink-0 gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   Add item
                 </Button>
               }
             >
-              <p className="mb-3 rounded-lg border border-emerald-100 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/40 px-3 py-2 text-[11px] leading-5 text-emerald-800 dark:text-emerald-300">
-                New items appear at the top. Enter a fixed ₹ discount or type a percentage like 30%; quick percentage options are below. Use Enter or ↑ / ↓ to move between fields.
-              </p>
-              <div className="space-y-3">
-                {items.map((item, index) => {
-                  const calc = calculated.itemCalcs[index]
-
-                  return (
-                    <div
-                      key={index}
-                      className="rounded-2xl border border-[#ece9f5] dark:border-slate-700 bg-white dark:bg-slate-900 transition-colors hover:border-violet-200 dark:hover:border-slate-600"
-                    >
-                      <div className="flex items-center justify-between gap-3 rounded-t-2xl border-b border-[#eeecf5] dark:border-slate-700 bg-[#f5f3fc] dark:bg-slate-800 px-4 py-2.5">
-                        <div className="flex min-w-0 items-center gap-2.5">
-                          <div
-                            aria-hidden="true"
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950/50 text-xs font-bold text-violet-700 dark:text-violet-300"
-                          >
-                            {index + 1}
-                          </div>
-                          <p className="truncate text-[13px] font-bold text-slate-800 dark:text-slate-200">
-                            {item.item_name.trim() || `Item ${index + 1}`}
-                          </p>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => duplicateItem(index)}
-                            className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-white hover:text-slate-800"
-                            aria-label={`Duplicate item ${index + 1}`}
-                            title="Duplicate item"
-                          >
-                            <Copy className="h-4 w-4" />
-                          </button>
-
-                          {items.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => removeItem(index)}
-                              className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-                              aria-label={`Remove item ${index + 1}`}
-                              title="Remove item"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="space-y-3 p-4">
-                        <FormField label="Item name *">
-                          <Input
-                            ref={(element) => { itemNameRefs.current[index] = element }}
-                            value={item.item_name}
-                            onChange={(e) => updateItem(index, "item_name", e.target.value)}
-                            placeholder="e.g. Cement, Notebook, Shirt"
-                            className={fieldClass}
-                          />
-                        </FormField>
-
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                          <FormField label="Quantity">
-                            <Input
-                              type="number"
-                              min="0.001"
-                              step="0.001"
-                              value={item.quantity}
-                              onChange={(e) => updateItem(index, "quantity", e.target.value)}
-                              className={fieldClass}
-                            />
-                          </FormField>
-
-                          <FormField label="Unit">
-                            <Select
-                              value={item.unit}
-                              onValueChange={(value) => updateItem(index, "unit", value)}
-                            >
-                              <SelectTrigger className={fieldClass}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent
-                                position="popper"
-                                sideOffset={6}
-                                className="z-[100] max-h-[min(60vh,360px)] overflow-y-auto overscroll-contain"
-                              >
-                                {UNITS.map((unit) => (
-                                  <SelectItem key={unit} value={unit}>
-                                    {unit}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </FormField>
-
-                          <FormField label="Rate (₹)">
-                            <Input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              value={item.rate}
-                              onChange={(e) => updateItem(index, "rate", e.target.value)}
-                              placeholder="0.00"
-                              className={fieldClass}
-                            />
-                          </FormField>
-
-                          <FormField
-                            label="Sale / Discount"
-                            hint={
-                              item.discount.trim().endsWith("%")
-                                ? `Percentage discount · ${formatCurrency(getItemDiscountAmount(item))} off`
-                                : item.discount.trim()
-                                  ? `Fixed discount · ${formatCurrency(getItemDiscountAmount(item))} off`
-                                  : "Enter ₹ amount or percentage, e.g. 30%"
-                            }
-                          >
-                            <div className="flex min-w-0 items-center gap-2">
-                              <Input
-                                type="text"
-                                inputMode="decimal"
-                                value={item.discount}
-                                onChange={(e) => updateItem(index, "discount", e.target.value)}
-                                placeholder="₹ amount or 30%"
-                                className={`${fieldClass} h-11 min-w-0 flex-1`}
-                                aria-label={`Sale or discount for item ${index + 1}`}
-                              />
-                              <div className="relative shrink-0">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    setDiscountMenuOpen((current) => current === index ? null : index)
-                                  }
-                                  aria-expanded={discountMenuOpen === index}
-                                  aria-haspopup="true"
-                                  aria-label="Choose discount percentage"
-                                  title="Choose discount percentage"
-                                  className="inline-flex h-11 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0 text-slate-700 dark:text-slate-200 shadow-sm transition-colors hover:border-violet-200 dark:hover:border-slate-600 hover:bg-violet-50 dark:hover:bg-slate-700"
-                                >
-                                  <ChevronRight
-                                    className={`h-4 w-4 transition-transform ${
-                                      discountMenuOpen === index ? "rotate-90" : ""
-                                    }`}
-                                  />
-                                </button>
-
-                                {discountMenuOpen === index && (
-                                  <div className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 p-2 shadow-[0_10px_28px_rgba(80,65,130,0.16)]">
-                                  <p className="px-2 pb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                                    Select percentage
-                                  </p>
-                                  <div className="grid grid-cols-4 gap-1.5">
-                                    {[5, 10, 15, 20, 25, 30, 40, 50].map((percent) => (
-                                      <button
-                                        key={percent}
-                                        type="button"
-                                        onClick={() => {
-                                          updateItem(index, "discount", `${percent}%`)
-                                          setDiscountMenuOpen(null)
-                                        }}
-                                        className={`rounded-lg border px-1.5 py-2 text-[11px] font-semibold transition-colors ${
-                                          item.discount === `${percent}%`
-                                            ? "border-violet-200 dark:border-slate-700 bg-violet-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
-                                            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-violet-200 dark:hover:border-slate-600 hover:bg-violet-50 dark:hover:bg-slate-700"
-                                        }`}
-                                      >
-                                        {percent}%
-                                      </button>
-                                    ))}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      updateItem(index, "discount", "0")
-                                      setDiscountMenuOpen(null)
-                                    }}
-                                    className="mt-2 w-full rounded-lg px-2 py-1.5 text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-50"
-                                  >
-                                    Clear discount
-                                  </button>
-                                </div>
-                                )}
-                              </div>
-                            </div>
-                          </FormField>
-
-                          <FormField label="GST rate">
-                            <Select
-                              value={item.gst_percent}
-                              onValueChange={(value) => updateItem(index, "gst_percent", value)}
-                            >
-                              <SelectTrigger className={fieldClass}>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                {GST_RATES.map((rate) => (
-                                  <SelectItem key={rate} value={String(rate)}>
-                                    {rate}%
-                                  </SelectItem>
-                                ))}
-                                <SelectItem value="custom">Custom</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </FormField>
-
-                          {item.gst_percent === "custom" && (
-                            <FormField label="Custom GST (%)">
-                              <Input
-                                type="number"
-                                min="0"
-                                max="100"
-                                step="0.01"
-                                value={item.custom_gst_percent}
-                                onChange={(e) =>
-                                  updateItem(index, "custom_gst_percent", e.target.value)
-                                }
-                                className={fieldClass}
-                              />
-                            </FormField>
-                          )}
-
-                          <div className="col-span-2 flex min-h-[44px] items-center justify-between self-end rounded-xl border border-emerald-100 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/40 px-3.5 py-2">
-                            <div className="min-w-0">
-                              <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Item total</p>
-                              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                                Taxable {formatCurrency(calc?.taxableAmount || 0)} · GST{" "}
-                                {formatCurrency(calc?.gstAmount || 0)}
-                              </p>
-                            </div>
-                            <span className="shrink-0 text-base font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                              {formatCurrency(calc?.totalAmount || 0)}
-                            </span>
-                          </div>
-                        </div>
-
-                        <FormField label="Description (optional)">
-                          <Input
-                            value={item.description}
-                            onChange={(e) => updateItem(index, "description", e.target.value)}
-                            placeholder="Item details…"
-                            className={fieldClass}
-                          />
-                        </FormField>
-                      </div>
-                    </div>
-                  )
+              <div className="pos-toolbar flex flex-wrap items-center gap-2 mb-3">
+                <div className="relative min-w-[140px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/><Input aria-label="Search bill items" value={itemSearch} onChange={e=>setItemSearch(e.target.value)} placeholder="Search items" className={`${fieldClass} !pl-10`}/></div>
+                <div className="flex gap-1" aria-label="Item view">{["auto","table","cards"].map(v=><button key={v} type="button" aria-pressed={itemView===v} onClick={()=>setItemView(v)} className={`pos-btn ${itemView===v?'pos-active':''}`}>{v==='auto'?'Auto':v==='table'?'Table':'Cards'}</button>)}</div>
+                <button type="button" className="pos-btn text-rose-600" onClick={()=>setClearItemsOpen(true)}><Trash2 size={15}/> Clear all</button>
+              </div>
+              <div className={`pos-items pos-${itemView}`}>
+                <div className="pos-head"><span># / Item</span><span>Rate (₹)</span><span>Quantity / Unit</span><span>Discount</span><span>GST</span><span>Amount</span><span>Actions</span></div>
+                {items.map((item,index)=>{
+                  const calc=calculated.itemCalcs[index];
+                  if(itemSearch.trim() && !`${item.item_name} ${item.description}`.toLowerCase().includes(itemSearch.trim().toLowerCase())) return null;
+                  return <div className="pos-row" key={index}>
+                    <div className="pos-name"><span className="pos-avatar">{item.item_name.trim().charAt(0).toUpperCase() || index+1}</span><div className="min-w-0 flex-1 space-y-1"><Input ref={el=>{itemNameRefs.current[index]=el}} aria-label={`Item ${index+1} name`} value={item.item_name} onChange={e=>updateItem(index,"item_name",e.target.value)} placeholder="Item name" className={fieldClass}/><Input aria-label="Description" value={item.description} onChange={e=>updateItem(index,"description",e.target.value)} placeholder="+ Description" className="pos-description"/></div></div>
+                    <FormField label="Rate (₹)"><Input type="number" min="0" step="0.01" value={item.rate} onChange={e=>updateItem(index,"rate",e.target.value)} className={fieldClass} placeholder="0.00"/></FormField>
+                    <FormField label="Quantity / Unit"><div className="pos-qty"><button type="button" aria-label="Decrease quantity" disabled={numberValue(item.quantity)<=1} onClick={()=>updateItem(index,"quantity",String(Math.max(1,numberValue(item.quantity)-1)))}><Minus size={14}/></button><Input aria-label="Quantity" type="number" min="0.001" step="0.001" value={item.quantity} onChange={e=>updateItem(index,"quantity",e.target.value)}/><button type="button" aria-label="Increase quantity" onClick={()=>updateItem(index,"quantity",String(numberValue(item.quantity)+1))}><Plus size={14}/></button></div><select aria-label="Unit" className="pos-select" value={item.unit} onChange={e=>updateItem(index,"unit",e.target.value)}>{UNITS.map(u=><option key={u}>{u}</option>)}</select></FormField>
+                    <FormField label="Discount ₹ / %"><Input value={item.discount} onChange={e=>updateItem(index,"discount",e.target.value)} placeholder="0 or 5%" className={fieldClass}/><select aria-label="Quick discount" className="pos-select" value="" onChange={e=>{if(e.target.value)updateItem(index,"discount",e.target.value)}}><option value="">Quick %</option>{[0,5,10,15,20,25,30,40,50].map(n=><option key={n} value={`${n}%`}>{n}%</option>)}</select></FormField>
+                    <FormField label="GST"><select aria-label="GST rate" className="pos-select pos-gst" value={item.gst_percent} onChange={e=>updateItem(index,"gst_percent",e.target.value)}>{GST_RATES.map(r=><option key={r} value={String(r)}>{r}%</option>)}<option value="custom">Custom</option></select>{item.gst_percent==='custom'&&<Input aria-label="Custom GST" type="number" min="0" max="100" step="0.01" value={item.custom_gst_percent} onChange={e=>updateItem(index,"custom_gst_percent",e.target.value)} className={fieldClass}/>}</FormField>
+                    <div className="pos-amount"><span className="pos-mobile-label">Amount</span><strong>{formatCurrency(calc?.totalAmount || 0)}</strong><small>GST {formatCurrency(calc?.gstAmount || 0)}</small></div>
+                    <div className="pos-actions"><button type="button" title="Duplicate item" aria-label="Duplicate item" onClick={()=>duplicateItem(index)}><Copy size={16}/></button><button type="button" title="Remove item" aria-label="Remove item" disabled={items.length===1} onClick={()=>removeItem(index)}><Trash2 size={16}/></button></div>
+                  </div>
                 })}
+                {itemSearch && !items.some(i=>`${i.item_name} ${i.description}`.toLowerCase().includes(itemSearch.trim().toLowerCase())) && <p className="p-4 text-sm text-slate-500">No matching items.</p>}
               </div>
-
-              <div className="mt-4 flex items-center justify-between border-t border-[#eeecf5] dark:border-slate-700 pt-3">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
-                  {namedItemCount} {namedItemCount === 1 ? "item" : "items"}
-                </span>
-                <div className="text-right">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">Subtotal</p>
-                  <p className="text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                    {formatCurrency(calculated.subtotal)}
-                  </p>
-                </div>
-              </div>
+              <div className="pos-totals"><span className="pos-active pos-btn">Items {namedItemCount}</span><span className="pos-btn">Qty {quantityByUnit.map(([u,q])=>`${Number(q.toFixed(3))} ${u}`).join(' · ') || '0'}</span><span>Discount <strong>{formatCurrency(calculated.itemDiscount)}</strong></span><span>Subtotal <strong>{formatCurrency(calculated.subtotal)}</strong></span><Button type="button" onClick={addItem} className="pos-primary rounded-full"><Plus size={16}/> Add item</Button></div>
             </Section>
 
             {/* TAX & DISCOUNT */}
@@ -2236,7 +2022,7 @@ export default function CreateBill() {
             >
               {!offlineBillFile ? (
                 <div className="space-y-3">
-                  <div className="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-violet-200 dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/80 px-4 py-7 text-center transition-colors hover:border-emerald-400 hover:bg-emerald-50/30">
+                  <div className="relative flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 dark:border-[#353c38] bg-[#f7f8f5] dark:bg-slate-800/80 px-4 py-7 text-center transition-colors hover:border-emerald-400 hover:bg-emerald-50/30">
                     <input
                       type="file"
                       accept="image/*,.pdf"
@@ -2269,23 +2055,23 @@ export default function CreateBill() {
                         offlineBillCameraRef.current.click()
                       }
                     }}
-                    className="h-11 w-full gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                    className="h-11 w-full gap-2 rounded-xl border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                   >
                     <Camera className="h-4 w-4" aria-hidden="true" />
                     Take photo &amp; upload bill
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-violet-100 dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/80 p-3.5">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 dark:border-[#353c38] bg-[#f7f8f5] dark:bg-slate-800/80 p-3.5">
                   <div className="flex min-w-0 items-center gap-3">
                     {offlineBillPreview ? (
                       <img
                         src={offlineBillPreview}
                         alt="Bill preview"
-                        className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-violet-100"
+                        className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-slate-100"
                       />
                     ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100 dark:bg-[#171a19]/50 text-slate-700 dark:text-slate-300">
                         <FileText className="h-5 w-5" aria-hidden="true" />
                       </div>
                     )}
@@ -2318,7 +2104,7 @@ export default function CreateBill() {
                           offlineBillCameraRef.current.click()
                         }
                       }}
-                      className="h-9 gap-1.5 rounded-lg border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs text-slate-700 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-slate-700"
+                      className="h-9 gap-1.5 rounded-lg border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-3 text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       Photo
@@ -2329,7 +2115,7 @@ export default function CreateBill() {
                     size="icon"
                     onClick={removeOfflineBill}
                     aria-label="Remove attachment"
-                    className="w-8 shrink-0 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                    className="w-8 shrink-0 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                   >
                     <X className="h-4 w-4" />
                     </Button>
@@ -2341,7 +2127,7 @@ export default function CreateBill() {
 
           {/* RIGHT COLUMN */}
 
-          <aside className="min-w-0 space-y-4 xl:sticky xl:top-4">
+          <aside className="cb-sidebar min-w-0 space-y-3">
             {/* BILL SUMMARY */}
 
             <Card className={cardClass}>
@@ -2362,7 +2148,7 @@ export default function CreateBill() {
                   value={`-${formatCurrency(calculated.billDiscount)}`}
                 />
 
-                <div className="border-t border-[#eeecf5] dark:border-slate-700 pt-3">
+                <div className="border-t border-[#e2e5e0] dark:border-[#353c38] pt-3">
                   <SummaryRow
                     label="Taxable amount"
                     value={formatCurrency(calculated.taxable)}
@@ -2370,7 +2156,7 @@ export default function CreateBill() {
                   />
                 </div>
 
-                <div className="space-y-2 border-t border-[#eeecf5] dark:border-slate-700 pt-3">
+                <div className="space-y-2 border-t border-[#e2e5e0] dark:border-[#353c38] pt-3">
                   {isInterstate ? (
                     <SummaryRow label="IGST" value={formatCurrency(calculated.igst)} />
                   ) : (
@@ -2424,7 +2210,7 @@ export default function CreateBill() {
                         type="button"
                         variant="outline"
                         onClick={useFullAdvance}
-                        className="shrink-0 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                        className="shrink-0 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                       >
                         Use max
                       </Button>
@@ -2447,7 +2233,7 @@ export default function CreateBill() {
                       type="button"
                       variant="outline"
                       onClick={payFull}
-                      className="shrink-0 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                      className="shrink-0 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                     >
                       Full
                     </Button>
@@ -2455,18 +2241,7 @@ export default function CreateBill() {
                 </FormField>
 
                 <FormField label="Payment mode">
-                  <Select value={paymentMode} onValueChange={setPaymentMode}>
-                    <SelectTrigger className={fieldClass}>
-                      <SelectValue placeholder="Select payment mode" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {PAYMENT_MODES.map((mode) => (
-                        <SelectItem key={mode} value={mode}>
-                          {mode}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <div className="cb-payment grid grid-cols-2 gap-2">{PAYMENT_MODES.map(mode=>{const Icon=/cash/i.test(mode)?Banknote:/upi/i.test(mode)?Smartphone:/card/i.test(mode)?CreditCard:/bank/i.test(mode)?Landmark:Wallet;return <button key={mode} type="button" aria-pressed={paymentMode===mode} onClick={()=>setPaymentMode(mode)} className={`pos-btn justify-center ${paymentMode===mode?'pos-active':''}`}><Icon size={17}/>{mode}</button>})}</div>
                 </FormField>
 
                 {/* Collection progress */}
@@ -2490,7 +2265,7 @@ export default function CreateBill() {
                   </div>
                 </div>
 
-                <div className="space-y-2.5 border-t border-[#eeecf5] dark:border-slate-700 pt-3">
+                <div className="space-y-2.5 border-t border-[#e2e5e0] dark:border-[#353c38] pt-3">
                   {calculated.advanceUsed > 0 && (
                     <SummaryRow
                       label="Advance adjusted"
@@ -2499,9 +2274,9 @@ export default function CreateBill() {
                   )}
                   <SummaryRow label="Paid now" value={formatCurrency(calculated.amountPaid)} />
 
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-rose-100 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30 px-3.5 py-2.5">
-                    <span className="text-sm font-semibold text-rose-700 dark:text-rose-300">Remaining due</span>
-                    <span className="text-base font-bold tabular-nums text-rose-700 dark:text-rose-300">
+                  <div className={`cb-due ${calculated.amountDue > 0 ? "cb-due-pending" : "cb-due-clear"}`}>
+                    <span className="text-sm font-semibold">Remaining due</span>
+                    <span className="text-base font-bold tabular-nums">
                       {formatCurrency(calculated.amountDue)}
                     </span>
                   </div>
@@ -2531,7 +2306,7 @@ export default function CreateBill() {
                   type="button"
                   onClick={handleSubmit}
                   disabled={saving || !readyToCreate || paymentExceedsBill}
-                  className="w-full gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                  className="cb-primary h-11 rounded-full gap-2 px-5 font-semibold"
                 >
                   {saving ? (
                     <>
@@ -2551,7 +2326,7 @@ export default function CreateBill() {
                   variant="outline"
                   disabled={saving}
                   onClick={() => navigate(-1)}
-                  className="w-full gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                  className="w-full gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                 >
                   Cancel
                 </Button>
@@ -2566,7 +2341,7 @@ export default function CreateBill() {
 
         {/* MOBILE ACTION BAR */}
 
-        <div className="sticky bottom-3 z-30 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-violet-100 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 p-3 shadow-[0_12px_32px_rgba(80,65,130,0.25)] backdrop-blur xl:hidden">
+        <div className="sticky bottom-3 z-30 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-slate-100 dark:border-[#353c38] bg-white dark:bg-[#222624] p-3 shadow-none backdrop-blur xl:hidden">
           <div className="min-w-0">
             <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Grand total</p>
             <p className="truncate text-lg font-bold tabular-nums text-slate-900 dark:text-slate-100">
@@ -2577,8 +2352,8 @@ export default function CreateBill() {
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={saving || !readyToCreate}
-            className="shrink-0 gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+            disabled={saving || !readyToCreate || paymentExceedsBill}
+            className="cb-primary h-11 rounded-full gap-2 px-5 font-semibold"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -2593,10 +2368,10 @@ export default function CreateBill() {
       <Dialog open={Boolean(createdBillShare)} onOpenChange={(open) => {
         if (!open && createdBillShare) navigate(`/bills/${createdBillShare.billId}`)
       }}>
-        <DialogContent className="w-[calc(100vw-1.25rem)] max-w-lg overflow-hidden rounded-[20px] border border-violet-100 dark:border-slate-700 p-0">
-          <DialogHeader className="border-b border-violet-100 dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-4 text-left">
+        <DialogContent className="cb-dialog w-[calc(100vw-1.25rem)] max-w-lg overflow-hidden rounded-2xl border border-slate-100 dark:border-[#353c38] p-0">
+          <DialogHeader className="border-b border-slate-100 dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-4 text-left">
             <div className="flex items-center gap-3 pr-7">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 dark:bg-[#171a19]/50 dark:text-slate-300">
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -2610,8 +2385,8 @@ export default function CreateBill() {
             </div>
           </DialogHeader>
 
-          <div className="space-y-3 bg-white p-5 dark:bg-slate-900">
-            <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-3 dark:border-slate-700 dark:bg-slate-800/70">
+          <div className="space-y-3 bg-white p-5 dark:bg-[#222624]">
+            <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 dark:border-[#353c38] dark:bg-slate-800/70">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                 {createdBillShare?.customerName}
               </p>
@@ -2619,7 +2394,7 @@ export default function CreateBill() {
                 {createdBillShare?.phone ? `WhatsApp: +${createdBillShare.phone}` : "No WhatsApp/mobile number saved for this customer."}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            <div className="rounded-xl border border-slate-200 p-3 dark:border-[#353c38]">
               <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">WhatsApp message includes</p>
               <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
                 Invoice details, item-wise quantity and rate, GST breakup, taxable amount, discount, round off, grand total, advance adjustment, received amount, payment history, notes and balance due.
@@ -2629,7 +2404,7 @@ export default function CreateBill() {
                   href={createdBillShare.attachmentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-2 inline-block text-xs font-semibold text-violet-700 underline dark:text-violet-300"
+                  className="mt-2 inline-block text-xs font-semibold text-slate-700 underline dark:text-slate-300"
                 >
                   View uploaded bill attachment
                 </a>
@@ -2640,12 +2415,12 @@ export default function CreateBill() {
             </p>
           </div>
 
-          <DialogFooter className="flex-col gap-2 border-t border-violet-100 bg-[#f7f5ff] px-5 py-4 dark:border-slate-700 dark:bg-slate-950 sm:flex-row">
+          <DialogFooter className="flex-col gap-2 border-t border-slate-100 bg-[#f5f6f3] px-5 py-4 dark:border-[#353c38] dark:bg-[#171a19] sm:flex-row">
             <Button
               type="button"
               variant="outline"
               onClick={() => navigate(`/bills/${createdBillShare?.billId}`)}
-              className="h-11 w-full rounded-xl border-violet-200 bg-white text-slate-700 hover:bg-violet-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 sm:w-auto"
+              className="h-11 w-full rounded-xl border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#353c38] dark:bg-[#222624] dark:text-slate-200 sm:w-auto"
             >
               <Receipt className="mr-2 h-4 w-4" />
               View bill
@@ -2654,7 +2429,7 @@ export default function CreateBill() {
               type="button"
               disabled={!createdBillShare?.phone}
               onClick={openWhatsAppDraft}
-              className="h-11 w-full rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-5 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700 sm:flex-1"
+              className="h-11 w-full rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-5 text-sm font-semibold text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700 sm:flex-1"
             >
               <MessageCircle className="mr-2 h-4 w-4" />
               Send on WhatsApp
@@ -2664,14 +2439,14 @@ export default function CreateBill() {
       </Dialog>
 
       <Dialog open={reviewOpen} onOpenChange={(open) => !saving && setReviewOpen(open)}>
-        <DialogContent className="flex max-h-[94vh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-[20px] border border-violet-100 dark:border-slate-700 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.20)]">
-          <DialogHeader className="border-b border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-4 text-left">
+        <DialogContent className="cb-dialog flex max-h-[94dvh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-2xl border border-slate-100 dark:border-[#353c38] p-0 shadow-none">
+          <DialogHeader className="border-b border-[#e2e5e0] dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-4 text-left">
             <div className="flex items-center gap-3 pr-8">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300">
                 <Eye className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <DialogTitle className="text-base font-bold text-[#171a36] dark:text-slate-100">
+                <DialogTitle className="text-base font-bold text-[#20251f] dark:text-slate-100">
                   Bill preview
                 </DialogTitle>
                 <DialogDescription className="text-xs">
@@ -2681,8 +2456,8 @@ export default function CreateBill() {
             </div>
           </DialogHeader>
 
-          <div className="min-h-0 flex-1 overflow-y-auto bg-[#efedf7] dark:bg-slate-950 p-3 sm:p-6">
-            <article className="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 shadow-[0_2px_12px_rgba(15,23,42,0.10)]">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-[#f5f6f3] dark:bg-[#171a19] p-3 sm:p-6">
+            <article className="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white dark:bg-[#222624] text-slate-800 dark:text-slate-200 shadow-none">
               {/* Shop letterhead and invoice heading */}
               <div className="flex flex-col gap-4 px-6 pt-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
@@ -2713,7 +2488,7 @@ export default function CreateBill() {
               </div>
 
               {/* Customer and bill details */}
-              <div className="mt-6 grid grid-cols-1 gap-5 border-y border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5 sm:grid-cols-2">
+              <div className="mt-6 grid grid-cols-1 gap-5 border-y border-slate-100 dark:border-[#353c38] bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5 sm:grid-cols-2">
                 <div>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Billed to</p>
                   <p className="mt-1.5 text-base font-bold text-slate-900 dark:text-slate-100">
@@ -2758,7 +2533,7 @@ export default function CreateBill() {
               <div className="overflow-x-auto px-6 py-5">
                 <table className="w-full min-w-[600px] text-left text-sm">
                   <thead>
-                    <tr className="border-b-2 border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    <tr className="border-b-2 border-slate-200 dark:border-[#353c38] text-xs font-semibold text-slate-500 dark:text-slate-400">
                       <th className="w-10 py-2.5 pr-2">#</th>
                       <th className="px-2 py-2.5">Item</th>
                       <th className="px-2 py-2.5 text-right">Qty</th>
@@ -2825,7 +2600,7 @@ export default function CreateBill() {
               </div>
 
               {/* Totals and payment summary */}
-              <div className="grid grid-cols-1 gap-6 border-t border-slate-200 dark:border-slate-700 px-6 py-5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-6 border-t border-slate-200 dark:border-[#353c38] px-6 py-5 sm:grid-cols-2">
                 <div className="space-y-4">
                   {notes.trim() && (
                     <div>
@@ -2871,7 +2646,7 @@ export default function CreateBill() {
                     </span>
                   </div>
 
-                  <div className="mt-3 border-t border-dashed border-slate-200 dark:border-slate-700 pt-1">
+                  <div className="mt-3 border-t border-dashed border-slate-200 dark:border-[#353c38] pt-1">
                     {calculated.advanceUsed > 0 && (
                       <SummaryRow
                         label="Advance adjusted"
@@ -2893,7 +2668,7 @@ export default function CreateBill() {
               </div>
 
               {/* Invoice footer */}
-              <div className="flex items-end justify-between gap-6 border-t border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5">
+              <div className="flex items-end justify-between gap-6 border-t border-slate-100 dark:border-[#353c38] bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5">
                 <p className="max-w-xs text-xs leading-5 text-slate-500 dark:text-slate-400">
                   Please review the details carefully before confirming this bill.
                 </p>
@@ -2906,14 +2681,14 @@ export default function CreateBill() {
             </article>
           </div>
 
-          <DialogFooter className="flex w-full flex-col items-end justify-end gap-3 border-t border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
+          <DialogFooter className="flex w-full flex-col items-end justify-end gap-3 border-t border-[#e2e5e0] dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
             <div className="ml-auto flex w-full justify-end gap-2 sm:w-auto">
             <Button
               type="button"
               variant="outline"
               disabled={saving}
               onClick={() => setReviewOpen(false)}
-              className="h-10 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-slate-700 dark:text-slate-200 hover:bg-violet-50 dark:hover:bg-slate-700"
+              className="h-10 rounded-xl border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Cancel / Edit
             </Button>
@@ -2921,7 +2696,7 @@ export default function CreateBill() {
               type="button"
               disabled={saving}
               onClick={confirmCreateBill}
-              className="h-11 gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+              className="h-11 gap-2 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
               Confirm & Create
@@ -2932,14 +2707,14 @@ export default function CreateBill() {
       </Dialog>
 
       <Dialog open={duplicatePromptOpen} onOpenChange={setDuplicatePromptOpen}>
-        <DialogContent className="max-w-[440px] rounded-[20px] border border-violet-100 dark:border-slate-700 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)]">
+        <DialogContent className="cb-dialog w-[calc(100vw-1.5rem)] max-w-[440px] rounded-2xl border border-slate-100 dark:border-[#353c38] p-0 shadow-none">
           <div className="p-6">
             <div className="flex items-start gap-4">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-50 text-amber-700 dark:text-amber-300">
                 <CircleAlert className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <DialogTitle className="text-base font-bold text-[#171a36] dark:text-slate-100">
+                <DialogTitle className="text-base font-bold text-[#20251f] dark:text-slate-100">
                   This customer already exists
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
@@ -2950,7 +2725,7 @@ export default function CreateBill() {
               </div>
             </div>
 
-            <div className="mt-5 rounded-xl border border-violet-100 dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 p-3">
+            <div className="mt-5 rounded-xl border border-slate-100 dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] p-3">
               <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{duplicateCustomer?.name}</p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {[duplicateCustomer?.mobile, duplicateCustomer?.city, duplicateCustomer?.state]
@@ -2960,7 +2735,7 @@ export default function CreateBill() {
             </div>
           </div>
 
-          <DialogFooter className="flex-col-reverse gap-2 border-t border-violet-100 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/70 p-4 sm:flex-row sm:justify-end">
+          <DialogFooter className="flex-col-reverse gap-2 border-t border-slate-100 dark:border-[#353c38] bg-slate-50/80 dark:bg-slate-800/70 p-4 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
@@ -2968,7 +2743,7 @@ export default function CreateBill() {
                 setDuplicatePromptOpen(false)
                 setAddCustomerOpen(true)
               }}
-              className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+              className="h-11 rounded-xl border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Cancel
             </Button>
@@ -2976,14 +2751,14 @@ export default function CreateBill() {
               type="button"
               variant="outline"
               onClick={editExistingCustomer}
-              className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+              className="h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Edit customer
             </Button>
             <Button
               type="button"
               onClick={continueWithExistingCustomer}
-              className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+              className="h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               Continue with existing
             </Button>
@@ -3002,14 +2777,14 @@ export default function CreateBill() {
           }
         }}
       >
-        <DialogContent className="max-h-[92vh] gap-0 overflow-hidden rounded-[20px] border-0 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:max-w-[600px]">
-          <div className="border-b border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-6 pb-5 pt-6">
+        <DialogContent className="cb-dialog w-[calc(100vw-1.5rem)] max-h-[92dvh] gap-0 overflow-hidden rounded-2xl border-0 p-0 shadow-none sm:max-w-[600px]">
+          <div className="border-b border-[#e2e5e0] dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] px-6 pb-5 pt-6">
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-sm">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#365b42] text-white shadow-none">
                 <UserRound className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1 pr-6">
-                <DialogTitle className="text-lg font-bold tracking-tight text-[#171a36] dark:text-slate-100">
+                <DialogTitle className="text-lg font-bold tracking-tight text-[#20251f] dark:text-slate-100">
                   {editingCustomerId ? "Edit customer details" : "Add new customer"}
                 </DialogTitle>
                 <DialogDescription className="mt-1 text-sm text-slate-600 dark:text-slate-300">
@@ -3021,11 +2796,11 @@ export default function CreateBill() {
             </div>
           </div>
 
-          <form onSubmit={handleAddCustomer} className="flex max-h-[calc(92vh-110px)] flex-col">
-            <div className="flex-1 space-y-6 overflow-y-auto bg-white dark:bg-slate-900 px-6 py-6">
-              <section className="rounded-2xl border border-violet-100 dark:border-slate-700 bg-[#fbfaff] dark:bg-slate-800/70 p-4 sm:p-5">
+          <form onSubmit={handleAddCustomer} className="flex max-h-[calc(92dvh-110px)] flex-col">
+            <div className="flex-1 space-y-6 overflow-y-auto bg-white dark:bg-[#222624] px-6 py-6">
+              <section className="rounded-2xl border border-slate-100 dark:border-[#353c38] bg-[#f7f8f5] dark:bg-slate-800/70 p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white dark:border-slate-700 bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 shadow-[0_2px_10px_rgba(80,65,130,0.12)]">
+                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white dark:border-[#353c38] bg-slate-100 dark:bg-[#171a19]/50 text-slate-700 dark:text-slate-300 shadow-none">
                     {customerPhotoPreview ? (
                       <img src={customerPhotoPreview} alt="Customer profile preview" className="h-full w-full object-cover" />
                     ) : (
@@ -3033,7 +2808,7 @@ export default function CreateBill() {
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-[#171a36] dark:text-slate-100">Customer profile photo</p>
+                    <p className="text-sm font-semibold text-[#20251f] dark:text-slate-100">Customer profile photo</p>
                     <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Add a clear photo to identify this customer easily. JPG, PNG or WEBP · up to 5 MB.</p>
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <input
@@ -3046,7 +2821,7 @@ export default function CreateBill() {
                       <Button
                         type="button"
                         onClick={() => customerPhotoInputRef.current?.click()}
-                        className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                        className="h-11 rounded-xl border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                       >
                         <ImagePlus className="mr-2 h-4 w-4" />
                         {customerPhotoPreview ? "Change photo" : "Add profile photo"}
@@ -3055,7 +2830,7 @@ export default function CreateBill() {
                         <Button
                           type="button"
                           onClick={removeCustomerPhoto}
-                          className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                          className="h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
                         >
                           Remove photo
                         </Button>
@@ -3067,7 +2842,7 @@ export default function CreateBill() {
 
               <section className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-bold text-[#171a36] dark:text-slate-100">Basic information</h3>
+                  <h3 className="text-sm font-bold text-[#20251f] dark:text-slate-100">Basic information</h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Customer name and contact details.</p>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -3111,7 +2886,7 @@ export default function CreateBill() {
                       <SelectTrigger className={fieldClass}>
                         <SelectValue placeholder="Select type" />
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent position="popper" sideOffset={6} collisionPadding={12} className="z-[100] max-h-[min(50vh,280px)] overflow-y-auto rounded-xl border-slate-200 dark:border-[#353c38]">
                         {CUSTOMER_TYPES.map((type) => (
                           <SelectItem key={type} value={type}>{type}</SelectItem>
                         ))}
@@ -3130,11 +2905,11 @@ export default function CreateBill() {
                 </div>
               </section>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <section className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-bold text-[#171a36] dark:text-slate-100">Address details</h3>
+                  <h3 className="text-sm font-bold text-[#20251f] dark:text-slate-100">Address details</h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Customer's billing or business address.</p>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -3175,11 +2950,11 @@ export default function CreateBill() {
                 </div>
               </section>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <section className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-bold text-[#171a36] dark:text-slate-100">Opening balance</h3>
+                  <h3 className="text-sm font-bold text-[#20251f] dark:text-slate-100">Opening balance</h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Previous pending amount before using this app.</p>
                 </div>
                 <FormField label="Opening balance (₹)" hint="Kept separately from bills created in this app.">
@@ -3195,11 +2970,11 @@ export default function CreateBill() {
                 </FormField>
               </section>
 
-              <div className="h-px bg-[#eeecf5]" />
+              <div className="h-px bg-[#e2e5e0]" />
 
               <section className="space-y-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#171a36] dark:text-slate-100">Additional notes</h3>
+                  <h3 className="text-sm font-bold text-[#20251f] dark:text-slate-100">Additional notes</h3>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Anything else worth remembering about this customer.</p>
                 </div>
                 <Textarea
@@ -3207,25 +2982,25 @@ export default function CreateBill() {
                   onChange={(e) => setNewCustomer((v) => ({ ...v, notes: e.target.value }))}
                   placeholder="Add any additional information…"
                   rows={3}
-                  className="resize-none rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-sm text-slate-800 dark:text-slate-200 shadow-sm shadow-slate-900/[0.02] transition-all placeholder:text-slate-400 hover:border-violet-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15"
+                  className="resize-none rounded-xl border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-3.5 py-3 text-sm text-slate-800 dark:text-slate-200 shadow-none transition-all placeholder:text-slate-400 hover:border-slate-200 dark:hover:border-slate-600 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/15"
                 />
               </section>
             </div>
 
-            <DialogFooter className="border-t border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-6 py-4 sm:justify-end sm:gap-2">
+            <DialogFooter className="border-t border-[#e2e5e0] dark:border-[#353c38] bg-[#f5f6f3] dark:bg-[#171a19] px-6 py-4 sm:justify-end sm:gap-2">
               <Button
                 type="button"
                 variant="outline"
                 disabled={customerSaving}
                 onClick={() => setAddCustomerOpen(false)}
-                className="h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                className="h-11 rounded-xl border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={customerSaving || !newCustomer.name.trim()}
-                className="gap-2 h-11 rounded-xl border border-violet-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-700"
+                className="gap-2 h-11 rounded-full border border-slate-200 dark:border-[#353c38] bg-white dark:bg-[#222624] px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-700"
               >
                 {customerSaving ? (
                   <><Loader2 className="h-4 w-4 animate-spin" /> Saving…</>
@@ -3237,6 +3012,47 @@ export default function CreateBill() {
           </form>
         </DialogContent>
       </Dialog>
+      <Dialog open={clearItemsOpen} onOpenChange={setClearItemsOpen}><DialogContent className="cb-dialog cb-clear-dialog w-[calc(100vw-24px)] max-w-sm rounded-2xl dark:bg-[#222624]"><DialogHeader><DialogTitle>Clear all items?</DialogTitle><DialogDescription>All item entries will be removed. Customer and bill settings will remain.</DialogDescription></DialogHeader><DialogFooter><Button type="button" variant="outline" className="rounded-full" onClick={()=>setClearItemsOpen(false)}>Cancel</Button><Button type="button" className="rounded-full bg-rose-700 text-white" onClick={()=>{setItems([emptyItem()]);setItemSearch("");setClearItemsOpen(false);setDiscountMenuOpen(null)}}>Clear items</Button></DialogFooter></DialogContent></Dialog>
+      <style>{`
+.create-bill-page .pos-btn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 12px;border:1px solid #dfe4dd;border-radius:999px;font-size:12px;font-weight:600;white-space:normal}.create-bill-page .pos-active{background:#e8f1e6;color:#365b42;border-color:#b8cbb5}.create-bill-page .pos-primary{background:#607b36;color:white}.pos-items{border:1px solid #e2e5e0;border-radius:14px;overflow:hidden}.pos-head{display:none}.pos-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px;border-bottom:1px solid #e2e5e0}.pos-row:last-child{border-bottom:0}.pos-name{display:flex;align-items:center;gap:8px;grid-column:1/-1}.pos-avatar{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:8px;background:#e2eee2;color:#365b42;font-weight:700}.pos-description{height:28px!important;border:0!important;background:transparent!important;padding:0 8px!important;font-size:12px!important}.pos-select{width:100%;min-width:0;border:1px solid #dfe4dd;border-radius:999px;background:transparent;padding:6px 8px;font-size:12px;color:inherit}.pos-gst{min-height:38px}.pos-qty{display:flex;align-items:center;border-radius:999px;background:#e8f1e6;color:#365b42;min-width:0}.pos-qty button{padding:7px;flex-shrink:0}.pos-qty input{min-width:0;padding:0;text-align:center;border:0;background:transparent;box-shadow:none;height:36px;appearance:textfield}.pos-qty input::-webkit-inner-spin-button{appearance:none}.pos-amount{display:flex;flex-direction:column;justify-content:center;gap:3px;font-variant-numeric:tabular-nums}.pos-amount small,.pos-mobile-label{font-size:11px;color:#64748b}.pos-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}.pos-actions button{display:grid;place-items:center;width:32px;height:32px;border:1px solid #dfe4dd;border-radius:50%}.pos-actions button:disabled{opacity:.3}.pos-totals{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;font-size:12px}.pos-totals strong{margin-left:4px}.pos-totals .pos-primary{margin-left:auto}.dark .pos-items,.dark .pos-row,.dark .pos-btn,.dark .pos-select,.dark .pos-actions button{border-color:#353c38}.dark .pos-active,.dark .pos-qty,.dark .pos-avatar{background:#293b30;color:#a6d5ad}.dark .pos-select option{background:#222624;color:#e5e7eb}.dark .pos-amount small,.dark .pos-mobile-label{color:#aeb8b1}
+@media(min-width:1100px){.pos-auto,.pos-table{overflow-x:auto}.pos-auto .pos-head,.pos-table .pos-head,.pos-auto .pos-row,.pos-table .pos-row{display:grid;grid-template-columns:minmax(165px,2fr) minmax(85px,1fr) minmax(110px,1fr) minmax(90px,1fr) minmax(75px,.8fr) minmax(105px,1fr) 72px;gap:8px;min-width:770px;align-items:center}.pos-head{padding:10px 12px;background:#f1f4ef;font-size:11px;font-weight:600}.dark .pos-head{background:#29312d}.pos-auto .pos-name,.pos-table .pos-name{grid-column:auto}.pos-auto .pos-row label,.pos-table .pos-row label,.pos-auto .pos-mobile-label,.pos-table .pos-mobile-label{display:none}.pos-auto .pos-row input,.pos-table .pos-row input{height:36px;font-size:12px}.pos-cards .pos-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:639px){.pos-row{padding:10px;gap:8px}.pos-toolbar .pos-btn{padding:6px 9px}.pos-totals .pos-primary{margin-left:0}.create-bill-page header p{display:none}}
+
+.create-bill-page{--cb-border:#e2e5e0;--cb-surface:#fff;--cb-muted:#f5f6f3;--cb-text:#20251f;--cb-green:#607b36;color:var(--cb-text);font-variant-numeric:tabular-nums}
+.dark .create-bill-page{--cb-border:#353c38;--cb-surface:#222624;--cb-muted:#171a19;--cb-text:#e5e7eb;background:#171a19}
+.cb-overview{border:1px solid var(--cb-border);border-radius:20px;background:var(--cb-surface);overflow:hidden;gap:0}.cb-overview>div{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;min-width:0}.cb-overview>div+div{border-left:1px solid var(--cb-border)!important}.cb-overview>div>div{padding:14px!important;align-items:flex-start}.cb-overview p{overflow-wrap:normal;word-break:normal}.cb-overview p:nth-child(2){font-size:clamp(13px,1.5vw,23px);white-space:nowrap;letter-spacing:-.035em}.cb-workspace>*{min-width:0}.cb-sidebar>div{border-radius:16px}.cb-sidebar>div>div:last-child{padding:16px}.cb-primary{background:#607b36!important;color:white!important;border:1px solid #607b36!important}.cb-primary:hover:not(:disabled){background:#4d662b!important}.cb-primary:disabled{opacity:.5}.cb-sidebar .cb-primary{width:100%}.cb-due{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid;border-radius:12px;padding:12px}.cb-due-clear{background:#edf8f1;border-color:#d5eadb;color:#08785a}.cb-due-pending{background:#fff2f1;border-color:#f2d8d5;color:#a83d35}.dark .cb-due-clear{background:#203b2c;border-color:#355442;color:#9bd9b0}.dark .cb-due-pending{background:#392526;border-color:#593538;color:#fda4af}.cb-payment .pos-btn{min-height:44px;justify-content:center;font-size:13px;gap:8px}.cb-payment .pos-active{box-shadow:inset 0 0 0 1px #607b36}.pos-toolbar{padding:2px 0 8px}.pos-toolbar .pos-btn{min-height:42px;background:var(--cb-surface)}.pos-toolbar .pos-active{background:#e8f1e6}.dark .pos-toolbar .pos-active{background:#293b30}.pos-items{background:var(--cb-surface)}.pos-row{align-items:start;transition:background .15s}.pos-row>div{min-width:0}.pos-row input:not(.pos-description){font-variant-numeric:tabular-nums}.pos-name input:first-child{font-weight:600}.pos-avatar{width:38px;height:38px;border-radius:10px}.pos-select{min-height:34px;padding:5px 9px}.pos-qty button{display:grid;place-items:center;min-width:30px;height:36px}.pos-qty button:disabled{opacity:.35}.pos-amount strong{white-space:nowrap;font-size:14px}.pos-actions button{width:36px;height:36px;background:var(--cb-surface)}.pos-actions button:last-child{color:#a83d35}.dark .pos-actions button:last-child{color:#fda4af}.pos-totals{border:1px solid var(--cb-border);background:var(--cb-muted);border-radius:12px;padding:10px;gap:10px}.pos-totals>span:not(.pos-btn){display:flex;flex-direction:column;gap:3px}.pos-totals strong{margin:0;font-size:14px}.pos-totals .pos-primary{min-height:42px;padding:0 16px}.create-bill-page input:focus-visible,.create-bill-page select:focus-visible{outline:2px solid #829b5b;outline-offset:1px}.create-bill-page button:focus-visible{outline:2px solid #829b5b;outline-offset:2px}
+@media(min-width:1100px){.pos-auto .pos-row,.pos-table .pos-row,.pos-auto .pos-head,.pos-table .pos-head{grid-template-columns:minmax(185px,2fr) minmax(95px,1fr) minmax(120px,1fr) minmax(95px,1fr) minmax(80px,.8fr) minmax(110px,1fr) 82px;min-width:840px;gap:10px}.pos-head{font-size:11px;letter-spacing:.025em;text-transform:uppercase}.pos-auto .pos-row,.pos-table .pos-row{padding:12px;align-items:center}.pos-auto .pos-amount,.pos-table .pos-amount{text-align:right}.pos-auto .pos-head span:nth-child(6),.pos-table .pos-head span:nth-child(6){text-align:right}}
+@media(max-width:1279px){.cb-overview>div:nth-child(3){border-left:0!important}.cb-overview>div:nth-child(n+3){border-top:1px solid var(--cb-border)!important}}
+@media(max-width:639px){.cb-overview>div>div{padding:10px!important;gap:6px}.cb-overview>div>div>div:first-child{width:26px;height:26px}.cb-overview p:nth-child(2){font-size:clamp(11px,3.5vw,17px)}.pos-items{border:0;background:transparent;display:grid;gap:10px}.pos-row{border:1px solid var(--cb-border)!important;border-radius:14px;background:var(--cb-surface);padding:12px;gap:10px}.pos-toolbar>div:first-child{flex-basis:100%}.pos-toolbar .pos-btn{min-height:38px}.pos-row .pos-amount{border-top:1px solid var(--cb-border);padding-top:8px}.pos-row .pos-actions{border-top:1px solid var(--cb-border);padding-top:8px}.pos-totals .pos-primary{width:100%}.cb-sidebar>div>div:last-child{padding:12px}.create-bill-page h1{font-size:19px}.create-bill-page .pos-description{font-size:12px!important}}
+
+
+/* Compact POS surface; no row hover or focus-within tint. */
+.create-bill-page .pos-row,.create-bill-page .pos-row:hover,.create-bill-page .pos-row:focus-within{background:var(--cb-surface);transition:none}
+.create-bill-page .pos-head{background:var(--cb-muted);color:#526052;border-bottom:1px solid var(--cb-border)}
+.dark .create-bill-page .pos-head{color:#c4cec7}
+.create-bill-page .pos-row input:not(.pos-description),.create-bill-page .pos-select{border-radius:999px;box-shadow:none;min-width:0;font-size:13px}
+.create-bill-page .pos-row input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.create-bill-page .pos-row input[type=number]::-webkit-inner-spin-button,.create-bill-page .pos-row input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.create-bill-page .pos-name input:first-child{border-color:transparent;background:transparent;padding-left:8px}
+.create-bill-page .pos-name input:first-child:focus{border-color:#829b5b}
+.create-bill-page .pos-description{color:#607b36}.dark .create-bill-page .pos-description{color:#a6d5ad}
+.create-bill-page .pos-qty{background:#edf3e9}.dark .create-bill-page .pos-qty{background:#293b30}
+.create-bill-page .pos-actions button{flex-shrink:0;width:32px;height:32px;padding:0}
+.create-bill-page .pos-totals{background:var(--cb-surface);align-items:center;border-radius:16px}
+.create-bill-page .pos-totals>span:not(.pos-btn){min-width:85px;padding:0 8px;gap:2px}
+.create-bill-page button:not(.pos-qty button),.cb-dialog button{border-radius:999px!important;box-shadow:none}
+.cb-dialog{border-radius:24px!important;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;background:#fff;color:#20251f;border:1px solid #e2e5e0!important}
+.dark .cb-dialog{background:#222624;color:#e5e7eb;border-color:#353c38!important}
+.cb-dialog input:not([type=file]):not([type=checkbox]):not([type=radio]),.cb-dialog select,.cb-dialog [role=combobox]{border-radius:999px!important;min-height:42px;box-shadow:none;min-width:0}
+.cb-dialog textarea{border-radius:16px!important;box-shadow:none}
+.cb-dialog>button[aria-label=Close],.cb-dialog>button.absolute{width:34px;height:34px;display:grid;place-items:center;padding:0;border:1px solid #e2e5e0;background:#fff;opacity:1}
+.dark .cb-dialog>button.absolute{background:#29312d;border-color:#353c38;color:#e5e7eb}
+.cb-dialog form{min-height:0}.cb-dialog form>div:first-child{min-height:0;overscroll-behavior:contain}.cb-dialog form>div:last-child{flex-shrink:0}
+.cb-clear-dialog{padding:20px!important}.cb-clear-dialog button{min-height:42px}
+@media(min-width:1100px){.create-bill-page .pos-auto .pos-row,.create-bill-page .pos-table .pos-row{padding:9px 12px;gap:8px}.create-bill-page .pos-auto .pos-row input:not(.pos-description),.create-bill-page .pos-table .pos-row input:not(.pos-description){height:34px}.create-bill-page .pos-select{min-height:32px}.create-bill-page .pos-avatar{width:32px;height:32px;border-radius:8px}.create-bill-page .pos-description{height:24px!important}}
+@media(max-width:639px){.cb-dialog{border-radius:20px!important;max-height:90dvh}.cb-dialog form>div{padding-left:14px!important;padding-right:14px!important}.create-bill-page .pos-row input:not(.pos-description),.create-bill-page .pos-select{min-height:40px}.create-bill-page .pos-actions button{width:40px;height:40px}.create-bill-page .pos-totals>span:not(.pos-btn){min-width:0;flex:1}.create-bill-page .pos-amount strong{font-size:13px}.create-bill-page .pos-toolbar input{min-width:0}}
+
+`}</style>
     </div>
   )
 }

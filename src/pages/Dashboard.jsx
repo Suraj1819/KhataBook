@@ -109,7 +109,7 @@ const AGING_BUCKETS = [
 const MODE_COLORS = [
   "bg-emerald-500",
   "bg-blue-500",
-  "bg-violet-500",
+  "bg-slate-500",
   "bg-amber-500",
   "bg-pink-500",
   "bg-slate-400",
@@ -120,19 +120,19 @@ const AVATAR_COLORS = [
   "bg-amber-100 text-amber-700",
   "bg-teal-100 text-teal-700",
   "bg-orange-100 text-orange-700",
-  "bg-violet-100 text-violet-700",
+  "bg-slate-100 text-slate-700",
 ]
 
 const cardClass =
-  "overflow-hidden rounded-[20px] border border-white/80 bg-white/85 shadow-[0_5px_18px_rgba(80,65,130,0.07)] backdrop-blur-sm"
+  "kp-panel min-w-0 overflow-hidden rounded-[20px] border border-slate-200 bg-white"
 
 // ONE button style for the whole page. Every button gets a pointer cursor on hover.
 const BTN =
-  "inline-flex h-11 min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 bg-white/90 px-4 text-sm font-medium text-slate-700 shadow-sm transition-all hover:-translate-y-px hover:border-violet-300 hover:bg-violet-50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
-const BTN_SM = "h-10 px-3 text-xs font-semibold"
+  "kp-button inline-flex min-h-11 h-auto min-w-0 cursor-pointer items-center justify-center gap-2 whitespace-normal rounded-full border border-slate-200 bg-white px-3 text-xs sm:px-4 sm:text-sm font-semibold text-slate-700 transition-colors  hover:border-slate-300 hover:bg-slate-50  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
+const BTN_SM = "min-h-11 px-3 text-xs font-semibold"
 const ICON_BTN =
-  "inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-violet-200 bg-white p-0 text-slate-700 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40"
-const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+  "kp-icon-button inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white p-0 text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-40"
+const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
 
 function DashButton({ className, small = false, ...props }) {
   return <Button variant="outline" className={cn(BTN, small && BTN_SM, className)} {...props} />
@@ -237,7 +237,7 @@ function CustomerAvatar({ name, photoUrl, className = "h-10 w-10" }) {
     <div
       aria-label={`${name || "Customer"} profile`}
       role="img"
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-violet-100 text-sm font-bold text-violet-700 ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-sm font-bold text-slate-700 ${className}`}
     >
       {getInitials(name)}
       {photoUrl && !failed && (
@@ -517,7 +517,7 @@ function ProfileAvatar({ name, src, className = "h-14 w-14 text-lg" }) {
         alt={`${name || "User"} profile photo`}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className={`shrink-0 rounded-full object-cover ring-2 ring-white shadow-[0_3px_12px_rgba(80,65,130,0.18)] ${className}`}
+        className={`shrink-0 rounded-full object-cover ring-2 ring-white shadow-sm ${className}`}
       />
     )
   }
@@ -526,7 +526,7 @@ function ProfileAvatar({ name, src, className = "h-14 w-14 text-lg" }) {
     <div
       aria-label={`${name || "User"} profile`}
       role="img"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-violet-100 font-bold text-violet-700 ring-2 ring-white shadow-[0_3px_12px_rgba(80,65,130,0.18)] ${className}`}
+      className={`flex shrink-0 items-center justify-center rounded-full bg-slate-100 font-bold text-slate-700 ring-2 ring-white shadow-sm ${className}`}
     >
       {getInitials(name)}
     </div>
@@ -545,61 +545,51 @@ function DashboardSkeleton({ innerRef }) {
   return (
     <div
       ref={innerRef}
-      className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] px-3 py-5 sm:px-5 lg:px-6"
+      className="min-h-full w-full space-y-3 rounded-xl bg-[#f5f6f3] px-3 py-5 sm:px-3 lg:px-6"
       aria-busy="true"
       aria-label="Loading dashboard"
     >
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         <Skeleton className="h-14 w-14 rounded-full" />
         <Skeleton className="h-16 w-72" />
       </div>
-      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[124px] rounded-[20px]" />
+          <Skeleton key={i} className="h-[100px] rounded-xl" />
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-[76px] rounded-[18px]" />
+          <Skeleton key={i} className="h-[58px] rounded-xl" />
         ))}
       </div>
-      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-[1.65fr_1fr]">
-        <Skeleton className="h-[420px] rounded-[20px]" />
-        <Skeleton className="h-[420px] rounded-[20px]" />
+      <div className="grid grid-cols-1 gap-3 2xl:grid-cols-[1.65fr_1fr]">
+        <Skeleton className="h-[220px] rounded-xl" />
+        <Skeleton className="h-[220px] rounded-xl" />
       </div>
     </div>
   )
 }
 
 const SUMMARY_TONES = {
+  amber: { icon: "bg-amber-50 text-amber-700", accent: "text-amber-700" },
   green: { icon: "bg-emerald-100/80 text-emerald-700", accent: "text-emerald-700" },
   blue: { icon: "bg-blue-100/80 text-blue-700", accent: "text-blue-700" },
   pink: { icon: "bg-pink-100/80 text-pink-700", accent: "text-pink-700" },
-  purple: { icon: "bg-violet-100/80 text-violet-700", accent: "text-violet-700" },
+  purple: { icon: "bg-slate-100/80 text-slate-700", accent: "text-slate-700" },
 }
 
 function SummaryCard({ label, value, detail, icon: Icon, tone = "green", footer }) {
   const style = SUMMARY_TONES[tone]
-
   return (
-    <Card className="overflow-hidden rounded-[20px] border border-white/80 bg-white/80 shadow-[0_4px_15px_rgba(80,65,130,0.07)] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_10px_26px_rgba(80,65,130,0.12)]">
-      <CardContent className="flex min-w-0 items-center gap-4 p-4 sm:p-5">
-        <div
-          className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full ${style.icon}`}
-        >
-          <Icon className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600">{label}</p>
-          <h3 className="mt-1.5 break-words text-[23px] font-bold leading-tight tracking-tight text-[#151934] tabular-nums">
-            {value}
-          </h3>
-          <p className={`mt-1.5 text-xs font-semibold ${style.accent}`}>{detail}</p>
-          {footer}
-        </div>
-      </CardContent>
-    </Card>
+    <div className="kp-strip-item min-w-0" title={detail}>
+      <div className="kp-strip-line">
+        <Icon className={cn("h-[18px] w-[18px] shrink-0", style.accent)} strokeWidth={2} aria-hidden="true" />
+        <span className="kp-strip-label">{label}</span>
+        <span className="kp-strip-value" title={String(value)}>{value}</span>
+      </div>
+      {footer && <div className="kp-strip-detail hidden xl:block">{footer}</div>}
+    </div>
   )
 }
 
@@ -626,7 +616,7 @@ function DeltaBadge({ current, previous, label }) {
   }
 
   return (
-    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+    <p className="mt-2 hidden items-center gap-1.5 text-[11px] sm:flex text-slate-500">
       <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-bold ${tone}`}>
         <Icon className="h-3 w-3" aria-hidden="true" />
         {text}
@@ -637,45 +627,28 @@ function DeltaBadge({ current, previous, label }) {
 }
 
 function CompactStat({ label, value, icon: Icon, tone = "purple", detail }) {
-  const styles = {
-    green: "bg-emerald-100/80 text-emerald-700",
-    blue: "bg-blue-100/80 text-blue-700",
-    purple: "bg-violet-100/80 text-violet-700",
-    pink: "bg-pink-100/80 text-pink-700",
-  }
-
   return (
-    <Card className="rounded-[18px] border border-white/80 bg-white/75 shadow-[0_3px_12px_rgba(80,65,130,0.06)] transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_8px_20px_rgba(80,65,130,0.1)]">
-      <CardContent className="flex min-w-0 items-center gap-3 p-3.5 sm:p-4">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${styles[tone]}`}
-        >
-          <Icon className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[13px] font-medium text-slate-600">{label}</p>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2">
-            <p className="text-xl font-bold tracking-tight text-[#171a36] tabular-nums">{value}</p>
-            {detail && <span className="text-[11px] font-semibold text-slate-500">{detail}</span>}
-          </div>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="kp-strip-item min-w-0" title={detail}>
+      <div className="kp-strip-line">
+        <Icon className={cn("h-[18px] w-[18px] shrink-0", SUMMARY_TONES[tone].accent)} strokeWidth={2} aria-hidden="true" />
+        <span className="kp-strip-label">{label}</span>
+        <span className="kp-strip-value" title={String(value)}>{value}</span>
+      </div>
+    </div>
   )
 }
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex min-w-0 flex-col items-stretch gap-3 border-b border-[#eae7f4] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 [&>button]:w-full sm:[&>button]:w-auto">
+    <div className="flex min-w-0 flex-col items-stretch gap-3 border-b border-slate-100 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-3 [&>button]:w-full sm:[&>button]:w-auto">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
           <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
-          <h2 className="break-words text-[16px] font-bold tracking-tight text-[#171a36]">{title}</h2>
-          <p className="mt-0.5 text-xs text-slate-500">{description}</p>
+          <h2 className="break-words text-[15px] font-semibold tracking-tight text-[#0f172a]">{title}</h2>
+          {description && <p className="mt-0.5 hidden text-xs leading-4 text-slate-500 sm:block">{description}</p>}
         </div>
       </div>
 
@@ -687,24 +660,22 @@ function SectionHeader({ icon: Icon, title, description, action }) {
 const QUICK_ACTION_TONES = {
   green: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
   blue: "bg-blue-50 text-sky-600 hover:bg-blue-100",
-  purple: "bg-violet-50 text-violet-700 hover:bg-violet-100",
+  purple: "bg-slate-50 text-slate-700 hover:bg-slate-100",
   amber: "bg-amber-50 text-amber-600 hover:bg-amber-100",
 }
 
 function QuickAction({ title, description, icon: Icon, to, tone }) {
   return (
-    <Link
-      to={to}
-      className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-xl p-3 transition-all hover:-translate-y-px hover:shadow-sm ${FOCUS_RING} ${QUICK_ACTION_TONES[tone]}`}
-    >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/80">
-        <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-      </div>
-
-      <div className="min-w-0">
-        <p className="truncate text-[13px] font-bold text-slate-800">{title}</p>
-        <p className="mt-0.5 truncate text-[11px] text-slate-500">{description}</p>
-      </div>
+    <Link to={to} aria-label={`${title}: ${description}`}
+      className={cn("kp-action group flex min-w-0 items-center gap-2 px-3 py-2 transition-colors hover:bg-slate-50 active:opacity-80", FOCUS_RING)}>
+      <span className={cn("kp-symbol flex h-8 w-8 shrink-0 items-center justify-center rounded-full", QUICK_ACTION_TONES[tone])}>
+        <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold leading-5 text-slate-900">{title}</span>
+        
+      </span>
+      <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
     </Link>
   )
 }
@@ -713,17 +684,17 @@ const ROW_TONES = {
   green: { icon: "text-emerald-700", value: "text-emerald-700" },
   pink: { icon: "text-pink-600", value: "text-rose-600" },
   blue: { icon: "text-blue-600", value: "text-slate-900" },
-  purple: { icon: "text-violet-700", value: "text-slate-900" },
+  purple: { icon: "text-slate-700", value: "text-slate-900" },
 }
 
 function BusinessSummaryRow({ label, value, icon: Icon, tone = "green" }) {
   const style = ROW_TONES[tone]
 
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-[#efedf6] py-3 last:border-0">
+    <div className="flex items-center justify-between gap-3 border-b border-slate-100 py-3 last:border-0">
       <div className="flex min-w-0 items-center gap-2.5">
         <Icon className={`h-[19px] w-[19px] shrink-0 ${style.icon}`} aria-hidden="true" />
-        <span className="truncate text-[13px] font-medium text-slate-700">{label}</span>
+        <span className="break-words text-[13px] font-medium text-slate-700">{label}</span>
       </div>
       <span className={`shrink-0 text-sm font-bold tabular-nums ${style.value}`}>{value}</span>
     </div>
@@ -732,16 +703,11 @@ function BusinessSummaryRow({ label, value, icon: Icon, tone = "green" }) {
 
 function MetricTile({ icon: Icon, iconClass, label, value, valueClass = "text-slate-900", note }) {
   return (
-    <div className="flex min-h-[132px] flex-col justify-between rounded-2xl border border-[#ece9f5] bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-[0_8px_20px_rgba(80,65,130,0.08)]">
-      <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${iconClass}`}>
-        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
-      </div>
-      <div className="mt-4">
-        <p className="text-xs font-medium text-slate-500">{label}</p>
-        <p className={`mt-1 break-words text-xl font-bold tracking-tight tabular-nums ${valueClass}`}>
-          {value}
-        </p>
-        {note && <p className="mt-0.5 text-[11px] text-slate-500">{note}</p>}
+    <div className="kp-strip-item min-w-0" title={note}>
+      <div className="kp-strip-line">
+        <Icon className={cn("h-[18px] w-[18px] shrink-0", iconClass.split(" ").filter(c => c.startsWith("text-")).join(" "))} strokeWidth={2} aria-hidden="true" />
+        <span className="kp-strip-label">{label}</span>
+        <span className={cn("kp-strip-value", valueClass)}>{value}</span>
       </div>
     </div>
   )
@@ -749,8 +715,8 @@ function MetricTile({ icon: Icon, iconClass, label, value, valueClass = "text-sl
 
 function EmptyNote({ icon: Icon, title, description }) {
   return (
-    <div className="flex flex-col items-center justify-center px-5 py-10 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+    <div className="flex flex-col items-center justify-center px-3 py-5 text-center">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
         <Icon className="h-6 w-6" aria-hidden="true" />
       </div>
       <p className="mt-3 text-sm font-bold text-slate-900">{title}</p>
@@ -767,7 +733,7 @@ function TrendChart({ data }) {
   const [hover, setHover] = useState(null)
 
   const W = 720
-  const H = 250
+  const H = 205
   const padLeft = 52
   const padRight = 12
   const padTop = 14
@@ -841,7 +807,7 @@ function TrendChart({ data }) {
                 y={padTop}
                 width={groupW}
                 height={plotH}
-                className={active ? "fill-violet-50" : "fill-transparent"}
+                className={active ? "fill-slate-50" : "fill-transparent"}
               />
               {salesH > 0 && (
                 <rect
@@ -850,7 +816,7 @@ function TrendChart({ data }) {
                   width={barW}
                   height={salesH}
                   rx={Math.min(3, barW / 2)}
-                  className={active ? "fill-emerald-700" : "fill-emerald-600"}
+                  className={active ? "fill-[#536b30]" : "fill-[#718c43]"}
                 />
               )}
               {receivedH > 0 && (
@@ -860,7 +826,7 @@ function TrendChart({ data }) {
                   width={barW}
                   height={receivedH}
                   rx={Math.min(3, barW / 2)}
-                  className={active ? "fill-blue-500" : "fill-blue-400"}
+                  className={active ? "fill-[#879b80]" : "fill-[#a8b8a0]"}
                 />
               )}
               {showLabel && (
@@ -880,21 +846,21 @@ function TrendChart({ data }) {
 
       {hovered && (
         <div
-          className="pointer-events-none absolute z-10 min-w-[150px] -translate-x-1/2 -translate-y-full rounded-xl border border-violet-100 bg-white px-3 py-2 shadow-[0_10px_26px_rgba(80,65,130,0.2)]"
+          className="pointer-events-none absolute z-10 min-w-[150px] -translate-x-1/2 -translate-y-full rounded-xl border border-slate-100 bg-white px-3 py-2 shadow-sm"
           style={{ left: `${tipLeft}%`, top: `calc(${tipTop}% - 8px)` }}
           role="status"
         >
           <p className="text-[11px] font-bold text-slate-800">{formatDate(hovered.date)}</p>
-          <p className="mt-1 flex items-center justify-between gap-4 text-[11px] text-slate-600">
+          <p className="mt-1 flex items-center justify-between gap-3 text-[11px] text-slate-600">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-emerald-600" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-sm bg-[#718c43]" aria-hidden="true" />
               Sales
             </span>
             <span className="font-bold tabular-nums text-slate-900">{formatCurrency(hovered.sales)}</span>
           </p>
-          <p className="mt-0.5 flex items-center justify-between gap-4 text-[11px] text-slate-600">
+          <p className="mt-0.5 flex items-center justify-between gap-3 text-[11px] text-slate-600">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-blue-400" aria-hidden="true" />
+              <span className="h-2 w-2 rounded-sm bg-[#a8b8a0]" aria-hidden="true" />
               Received
             </span>
             <span className="font-bold tabular-nums text-slate-900">{formatCurrency(hovered.received)}</span>
@@ -1611,17 +1577,17 @@ export default function Dashboard() {
     return (
       <div
         ref={rootRef}
-        className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 bg-white/80 p-8 text-center"
+        className="flex min-h-[240px] items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white p-8 text-center"
       >
         <div className="max-w-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
             <Store className="h-7 w-7" aria-hidden="true" />
           </div>
-          <h2 className="mt-4 text-lg font-bold text-slate-900">No workspace selected</h2>
+          <h2 className="mt-2 text-lg font-bold text-slate-900">No workspace selected</h2>
           <p className="mt-2 text-sm leading-6 text-slate-500">
             Select or create a workspace to see your business dashboard.
           </p>
-          <DashButton asChild className="mt-5">
+          <DashButton asChild className="mt-3">
             <Link to="/settings">Open workspace settings</Link>
           </DashButton>
         </div>
@@ -1638,19 +1604,38 @@ export default function Dashboard() {
   return (
     <div
       ref={rootRef}
-      className="khaatapro-dashboard min-h-full w-full min-w-0 space-y-4 overflow-x-hidden rounded-2xl bg-[#f7f5ff] px-3 py-4 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-5 sm:py-5 xl:px-6"
+      className="khaatapro-dashboard min-h-full w-full min-w-0 space-y-3 sm:space-y-4 rounded-xl bg-[#f5f6f3] px-2.5 py-3 text-slate-800 dark:bg-slate-950 dark:text-slate-100 sm:px-3 sm:py-5 xl:px-6"
     >
 
       <style>{`
+        /* Dashboard-only responsive refinements. */
+        .khaatapro-dashboard .kp-panel, .khaatapro-dashboard .kp-summary { box-shadow: 0 2px 5px rgba(15,23,42,.035), 0 8px 24px rgba(15,23,42,.025); }
+        .khaatapro-dashboard .kp-summary h3 { font-size: clamp(18px, 2.2vw, 30px); }
+        .khaatapro-dashboard .kp-summary { transition: border-color .18s ease, box-shadow .18s ease; }
+        @media (hover:hover) { .khaatapro-dashboard .kp-summary:hover { border-color: #94a3b8; box-shadow: 0 6px 20px rgba(15,23,42,.07); } }
+        .khaatapro-dashboard button:active, .khaatapro-dashboard a:active { opacity: .85; }
+        html.dark .khaatapro-dashboard .kp-panel, html.dark .khaatapro-dashboard .kp-summary { box-shadow: none; }
+        @media (prefers-reduced-motion: reduce) { .khaatapro-dashboard * { transition: none !important; } }
+
+        .khaatapro-dashboard { overflow-wrap: anywhere; }
+        .khaatapro-dashboard button, .khaatapro-dashboard a { -webkit-tap-highlight-color: transparent; }
+        .khaatapro-dashboard input[type="date"] { min-width: 0; max-width: 100%; }
+        @media (max-width: 767px) {
+          .khaatapro-dashboard [aria-label="Financial overview"] h3 { font-size: clamp(16px, 4.6vw, 23px); }
+          .khaatapro-dashboard [aria-label="Financial overview"] > * { min-width: 0; }
+        }
+        html.dark .khaatapro-dashboard [class~="border-slate-200"] { border-color: #334155 !important; }
+        html.dark .khaatapro-dashboard [class*="text-[#0f172a]"] { color: #e2e8f0 !important; }
+        html.dark .khaatapro-dashboard [class*="bg-[#f1f5f9]"] { background-color: #1e293b !important; }
         /* Dashboard-only dark theme corrections. Keep semantic accent colors intact. */
-        html.dark .khaatapro-dashboard [class*="bg-white"] {
+        html.dark .khaatapro-dashboard [class~="bg-white"] {
           background-color: #111827 !important;
         }
         html.dark .khaatapro-dashboard [class*="hover:bg-white"]:hover {
           background-color: #1e293b !important;
         }
         html.dark .khaatapro-dashboard [class*="hover:bg-slate-50"]:hover,
-        html.dark .khaatapro-dashboard [class*="hover:bg-violet-50"]:hover,
+        html.dark .khaatapro-dashboard [class*="hover:bg-slate-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-emerald-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-blue-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-amber-50"]:hover,
@@ -1660,23 +1645,23 @@ export default function Dashboard() {
         html.dark .khaatapro-dashboard [class*="border-white"],
         html.dark .khaatapro-dashboard [class*="border-[#e"],
         html.dark .khaatapro-dashboard [class*="border-[#f"],
-        html.dark .khaatapro-dashboard [class*="border-violet-100"],
-        html.dark .khaatapro-dashboard [class*="border-violet-200"] {
+        html.dark .khaatapro-dashboard [class*="border-slate-100"],
+        html.dark .khaatapro-dashboard [class*="border-slate-200"] {
           border-color: #334155 !important;
         }
         html.dark .khaatapro-dashboard [class~="text-slate-900"],
         html.dark .khaatapro-dashboard [class~="text-slate-800"],
         html.dark .khaatapro-dashboard [class~="text-slate-700"],
         html.dark .khaatapro-dashboard [class~="text-slate-600"],
-        html.dark .khaatapro-dashboard [class*="text-[#171a36]"],
-        html.dark .khaatapro-dashboard [class*="text-[#151934]"] {
+        html.dark .khaatapro-dashboard [class*="text-[#0f172a]"],
+        html.dark .khaatapro-dashboard [class*="text-[#0f172a]"] {
           color: #e2e8f0 !important;
         }
         html.dark .khaatapro-dashboard [class~="text-slate-500"],
         html.dark .khaatapro-dashboard [class~="text-slate-400"] {
           color: #94a3b8 !important;
         }
-        html.dark .khaatapro-dashboard [class*="bg-[#f7f5ff]"] {
+        html.dark .khaatapro-dashboard [class*="bg-[#f5f6f3]"] {
           background-color: #020617 !important;
         }
         html.dark .khaatapro-dashboard [class*="bg-slate-50"] {
@@ -1696,28 +1681,124 @@ export default function Dashboard() {
         }
         html.dark .khaatapro-dashboard [class*="hover:bg-white"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-slate-50"]:hover,
-        html.dark .khaatapro-dashboard [class*="hover:bg-violet-50"]:hover,
+        html.dark .khaatapro-dashboard [class*="hover:bg-slate-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-emerald-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-blue-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-amber-50"]:hover,
         html.dark .khaatapro-dashboard [class*="hover:bg-rose-50"]:hover {
           background-color: #1e293b !important;
         }
-      `}</style>
+        .khaatapro-dashboard { font-family: inherit; background: #f5f6f3; }
+        .khaatapro-dashboard .kp-panel, .khaatapro-dashboard .kp-summary { border-color: #e5e7e1; box-shadow: none; }
+        .khaatapro-dashboard .kp-kpi-icon { color: #293126; }
+        .khaatapro-dashboard .kp-summary h3 { font-size: clamp(18px, 2vw, 29px); }
+        .khaatapro-dashboard .kp-summary:hover { box-shadow: none; border-color: #b8c3aa; }
+        html.dark .khaatapro-dashboard { background: #09090b !important; }
+        html.dark .khaatapro-dashboard .kp-panel, html.dark .khaatapro-dashboard .kp-summary, html.dark .khaatapro-dashboard [class~="bg-white"] { background: #151519 !important; border-color: #29292f !important; }
+        html.dark .khaatapro-dashboard .kp-kpi-icon { color: #e4e4e7; }
+        html.dark .khaatapro-dashboard [class~="fill-[#718c43]"], html.dark .khaatapro-dashboard [class~="fill-[#536b30]"] { fill: #a78bfa; }
+        html.dark .khaatapro-dashboard [class~="fill-[#a8b8a0]"], html.dark .khaatapro-dashboard [class~="fill-[#879b80]"] { fill: #78d3d1; }
+        html.dark .khaatapro-dashboard [class~="bg-[#718c43]"] { background: #a78bfa; }
+        html.dark .khaatapro-dashboard [class~="bg-[#a8b8a0]"] { background: #78d3d1; }
+        @media(max-width: 767px) { .khaatapro-dashboard .kp-summary h3 { font-size: clamp(16px, 4.5vw, 23px); } .khaatapro-dashboard .kp-action { min-height: 52px; } }
+        /* Compact card system: overrides component-library default padding and gaps. */
+        .khaatapro-dashboard .kp-panel, .khaatapro-dashboard .kp-summary { border-radius: 14px; padding: 0; gap: 0; box-shadow: none; min-width: 0; }
+        .khaatapro-dashboard .kp-summary h3 { font-size: clamp(17px, 1.65vw, 23px); }
+        .khaatapro-dashboard .kp-summary p { margin-top: 0; }
+        .khaatapro-dashboard .kp-action { min-height: 44px; border-radius: 10px; }
+        .khaatapro-dashboard svg[role="img"] { max-height: 235px; }
+        .khaatapro-dashboard button { min-height: 36px; }
+        @media (max-width: 767px) {
+          .khaatapro-dashboard .kp-summary h3 { font-size: clamp(15px, 4.2vw, 19px); }
+          .khaatapro-dashboard button { min-height: 44px; }
+
+        }
+
+        .khaatapro-dashboard { font-feature-settings: "tnum"; }
+        .khaatapro-dashboard .kp-panel, .khaatapro-dashboard .kp-summary { border-radius: 12px; border-color: #e2e5e0; }
+        .khaatapro-dashboard .kp-metric-grid { background: #e2e5e0; }
+        .khaatapro-dashboard .kp-metric { background: #fff; }
+        .khaatapro-dashboard .kp-action { min-height: 54px; border-radius: 10px; }
+        .khaatapro-dashboard .kp-symbol svg { flex-shrink: 0; }
+        .khaatapro-dashboard .kp-summary h3 { font-size: clamp(16px, 1.5vw, 22px); }
+        html.dark .khaatapro-dashboard .kp-metric-grid { background: #303038; border-color: #303038; }
+        html.dark .khaatapro-dashboard .kp-metric { background: #151519; }
+        html.dark .khaatapro-dashboard .kp-symbol { background: #24242c !important; color: #cbd5e1 !important; }
+        @media(max-width: 767px) {
+          .khaatapro-dashboard .kp-action { min-height: 48px; padding: 8px; gap: 6px; }
+          .khaatapro-dashboard .kp-metric { padding: 9px; }
+          .khaatapro-dashboard .kp-metric > p { font-size: 15px; }
+          .khaatapro-dashboard .kp-summary h3 { font-size: clamp(15px, 4vw, 19px); }
+        }
+      
+        .khaatapro-dashboard .kp-strip { border:1px solid #e5e7eb; border-radius: 24px; background:#fff; overflow:hidden; gap:0; box-shadow:0 1px 2px #0f172a06; }
+        .khaatapro-dashboard .kp-strip-item { padding:12px 16px; border-bottom:1px solid #f0f1f3; }
+        .khaatapro-dashboard .kp-strip-line { display:flex; align-items:center; gap:9px; min-height:28px; flex-wrap:wrap; }
+        .khaatapro-dashboard .kp-strip-label { font-size:13px; font-weight:500; color:#374151; flex:1; min-width:0; overflow-wrap:anywhere; }
+        .khaatapro-dashboard .kp-strip-value { font-size:14px; font-weight:650; color:#111827; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; margin-left:auto; }
+        .khaatapro-dashboard .kp-strip-detail { padding-left:27px; }
+        .khaatapro-dashboard .kp-strip:not(.kp-strip-metrics) > :nth-child(odd), .khaatapro-dashboard .kp-strip-actions > :nth-child(odd) { border-right:1px solid #f0f1f3; }
+        .khaatapro-dashboard .kp-strip > :nth-last-child(-n+2) { border-bottom:0; }
+        .khaatapro-dashboard .kp-strip-actions .kp-action { border-radius:0; min-height:44px; border-bottom:1px solid #f0f1f3; }
+        .khaatapro-dashboard .kp-strip-actions .kp-action:nth-last-child(-n+2) { border-bottom:0; }
+        @media(min-width:1536px) { .khaatapro-dashboard .kp-strip:not(.kp-strip-metrics):not(.kp-strip-actions) > * { border-bottom:0; border-right:1px solid #f0f1f3; } .khaatapro-dashboard .kp-strip:not(.kp-strip-metrics):not(.kp-strip-actions) > :last-child { border-right:0; } }
+        @media(min-width:1280px) { .khaatapro-dashboard .kp-strip-metrics > :nth-child(odd) { border-right:1px solid #f0f1f3; } }
+        @media(max-width:1279px) { .khaatapro-dashboard .kp-strip-metrics > :nth-last-child(2) { border-bottom:1px solid #f0f1f3; } }
+        @media(max-width:639px) { .khaatapro-dashboard .kp-strip { border-radius:18px; } .khaatapro-dashboard .kp-strip-item { padding:10px; } .khaatapro-dashboard .kp-strip-financial .kp-strip-value { flex-basis:100%; padding-left:27px; margin:0; } .khaatapro-dashboard .kp-strip-label { font-size:12px; } }
+        html.dark .khaatapro-dashboard .kp-strip { background:#151519; border-color:#303038; box-shadow:none; }
+        html.dark .khaatapro-dashboard .kp-strip > * { border-color:#303038 !important; }
+        html.dark .khaatapro-dashboard .kp-strip-label { color:#cbd5e1; }
+        html.dark .khaatapro-dashboard .kp-strip-value { color:#f8fafc; }
+
+        /* Final compact strip and control system. */
+        .khaatapro-dashboard { font-variant-numeric: tabular-nums; --kp-divider:#e9ebe7; }
+        .khaatapro-dashboard .kp-panel { border-radius:16px; }
+        .khaatapro-dashboard .kp-strip { border-radius:22px; }
+        .khaatapro-dashboard .kp-strip-item { padding:12px 15px; }
+        .khaatapro-dashboard .kp-strip-line { display:grid; grid-template-columns:20px minmax(0,1fr) auto; gap:8px; align-items:center; }
+        .khaatapro-dashboard .kp-strip-label { font-size:13px; line-height:1.4; font-weight:500; }
+        .khaatapro-dashboard .kp-strip-value { font-size:15px; line-height:1.35; font-weight:650; letter-spacing:-.025em; max-width:100%; overflow-wrap:anywhere; text-align:right; }
+        .khaatapro-dashboard .kp-strip-financial .kp-strip-line { grid-template-columns:20px minmax(0,1fr); }
+        .khaatapro-dashboard .kp-strip-financial .kp-strip-value { grid-column:1/-1; margin:0; padding:0; text-align:left; font-size:clamp(17px,1.65vw,24px); }
+        .khaatapro-dashboard .kp-strip-financial .kp-strip-detail { padding:0; }
+        .khaatapro-dashboard .kp-strip-metrics .kp-strip-line { grid-template-columns:20px minmax(0,1fr); }
+        .khaatapro-dashboard .kp-strip-metrics .kp-strip-value { grid-column:2; margin:0; text-align:left; }
+        .khaatapro-dashboard .kp-button { min-height:44px; line-height:1.3; padding-block:9px; box-shadow:none; text-align:center; }
+        .khaatapro-dashboard .kp-button svg, .khaatapro-dashboard .kp-icon-button svg { flex-shrink:0; }
+        .khaatapro-dashboard .kp-button:focus-visible, .khaatapro-dashboard .kp-action:focus-visible { outline:2px solid #718c43; outline-offset:-3px; }
+        .khaatapro-dashboard .kp-strip-actions .kp-action { min-height:48px; padding:9px 12px; gap:9px; }
+        .khaatapro-dashboard .kp-action span { overflow-wrap:normal; }
+        .khaatapro-dashboard .kp-strip-actions .kp-action:hover { background:#f5f7f2; }
+        html.dark .khaatapro-dashboard { --kp-divider:#303038; }
+        html.dark .khaatapro-dashboard .kp-strip-financial .text-emerald-700 { color:#6ee7b7; }
+        html.dark .khaatapro-dashboard .kp-strip-financial .text-amber-700 { color:#fcd34d; }
+        html.dark .khaatapro-dashboard .kp-strip-financial .text-pink-700 { color:#fda4af; }
+        @media(max-width:639px) {
+          .khaatapro-dashboard .kp-strip { border-radius:16px; }
+          .khaatapro-dashboard .kp-strip-item { padding:10px; }
+          .khaatapro-dashboard .kp-strip-financial .kp-strip-value { font-size:clamp(14px,4.2vw,19px); }
+          .khaatapro-dashboard .kp-strip-label { font-size:12px; }
+          .khaatapro-dashboard .kp-strip-actions .kp-action { padding:8px; gap:6px; }
+          .khaatapro-dashboard .kp-button { width:100%; }
+        }
+        @media(min-width:1536px) {
+          .khaatapro-dashboard .kp-strip-financial .kp-strip-line { grid-template-columns:20px minmax(0,1fr); }
+        }
+`}</style>
       {/* PAGE HEADER */}
 
-      <header className="flex min-w-0 flex-col justify-between gap-4 xl:flex-row xl:items-center">
-        <div className="flex min-w-0 items-center gap-4">
+      <header className="flex min-w-0 flex-col justify-between gap-3 px-1 py-2 sm:py-2 xl:flex-row xl:items-center">
+        <div className="flex min-w-0 items-center gap-3">
           <Link
             to="/settings"
             aria-label="Open profile settings"
             title={profile?.email || "Profile settings"}
-            className={`cursor-pointer rounded-full transition-transform hover:scale-[1.04] ${FOCUS_RING}`}
+            className={`cursor-pointer rounded-full transition-transform  ${FOCUS_RING}`}
           >
             <ProfileAvatar
               name={profile?.name}
               src={profile?.avatarUrl}
-              className="h-14 w-14 text-lg sm:h-16 sm:w-16 sm:text-xl"
+              className="h-11 w-11 text-base sm:h-10 sm:w-10 sm:text-lg"
             />
           </Link>
 
@@ -1731,12 +1812,12 @@ export default function Dashboard() {
               <span>Dashboard</span>
             </nav>
 
-            <h1 className="mt-1 truncate text-[26px] font-bold tracking-tight text-[#171a39] sm:text-[32px]">
+            <h1 className="mt-1 break-words text-lg font-semibold tracking-tight text-[#0f172a] sm:text-xl">
               {getGreeting()}
-              {firstName && <span className="text-emerald-700">, {firstName}</span>}
+              {firstName && <span className="text-slate-900">, {firstName}</span>}
             </h1>
 
-            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-slate-600">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs sm:text-sm text-slate-600">
               <span>
                 Showing figures for{" "}
                 <strong className="font-semibold text-slate-800">{periodLabel}</strong>.
@@ -1784,7 +1865,7 @@ export default function Dashboard() {
                 <div
                   role="menu"
                   aria-label="Choose period"
-                  className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[min(82dvh,620px)] w-auto max-w-[520px] overflow-y-auto overscroll-contain rounded-2xl border border-violet-100 bg-white p-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_16px_40px_rgba(80,65,130,0.28)] lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+8px)] lg:z-30 lg:max-h-[min(80vh,620px)] lg:w-[320px] lg:max-w-[calc(100vw-2rem)] lg:overflow-y-auto lg:pb-2"
+                  className="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[min(82dvh,620px)] w-auto max-w-[520px] overflow-y-auto overscroll-contain rounded-xl border border-slate-100 bg-white p-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-sm lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-[calc(100%+8px)] lg:z-30 lg:max-h-[min(80vh,620px)] lg:w-[320px] lg:max-w-[calc(100vw-2rem)] lg:overflow-y-auto lg:pb-2"
                 >
                   {[...PRESETS, { mode: "overall", label: "Overall (all time)" }].map((option) => {
                     const active = period.mode === option.mode
@@ -1797,8 +1878,8 @@ export default function Dashboard() {
                         onClick={() => choosePeriod(option.mode)}
                         className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${FOCUS_RING} ${
                           active
-                            ? "bg-violet-100 font-semibold text-violet-900"
-                            : "text-slate-700 hover:bg-violet-50"
+                            ? "bg-slate-100 font-semibold text-slate-900"
+                            : "text-slate-700 hover:bg-slate-50"
                         }`}
                       >
                         {option.label}
@@ -1810,7 +1891,7 @@ export default function Dashboard() {
                   <div className="mt-2 border-t border-[#eeecf5] px-1 pb-1 pt-3">
                     <p
                       className={`mb-2 px-2 text-xs font-semibold ${
-                        period.mode === "custom" ? "text-violet-800" : "text-slate-500"
+                        period.mode === "custom" ? "text-slate-800" : "text-slate-500"
                       }`}
                     >
                       Pick dates
@@ -1824,7 +1905,7 @@ export default function Dashboard() {
                           value={range.from || ""}
                           max={range.to || today}
                           onChange={(e) => changeCustomDate("from", e.target.value)}
-                          className={`h-9 w-full cursor-pointer rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 ${FOCUS_RING}`}
+                          className={`h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 ${FOCUS_RING}`}
                         />
                       </label>
 
@@ -1836,7 +1917,7 @@ export default function Dashboard() {
                           min={range.from || undefined}
                           max={today}
                           onChange={(e) => changeCustomDate("to", e.target.value)}
-                          className={`h-9 w-full cursor-pointer rounded-lg border border-violet-200 bg-white px-2 text-xs text-slate-700 ${FOCUS_RING}`}
+                          className={`h-9 w-full cursor-pointer rounded-lg border border-slate-200 bg-white px-2 text-xs text-slate-700 ${FOCUS_RING}`}
                         />
                       </label>
                     </div>
@@ -1885,7 +1966,7 @@ export default function Dashboard() {
             {exporting === "dashboard" ? "Exporting…" : "Dashboard PDF"}
           </DashButton>
 
-          <DashButton asChild>
+          <DashButton asChild className="!border-[#607b36] !bg-[#607b36] !text-white hover:!bg-[#4c632a]">
             <Link to="/bills/new">
               <Plus className="h-4 w-4" aria-hidden="true" />
               Create bill
@@ -1941,10 +2022,10 @@ export default function Dashboard() {
 
       <section
         aria-label="Financial overview"
-        className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 2xl:grid-cols-4"
+        className="kp-strip kp-strip-financial grid grid-cols-2 2xl:grid-cols-4"
       >
         <SummaryCard
-          label={`Sales (${shortLabel})`}
+          label="Total sales"
           value={formatCurrency(stats.totalSales)}
           detail={`${stats.bills} ${stats.bills === 1 ? "bill" : "bills"} created`}
           icon={Wallet}
@@ -1955,7 +2036,7 @@ export default function Dashboard() {
         />
 
         <SummaryCard
-          label={`Received (${shortLabel})`}
+          label="Received"
           value={formatCurrency(stats.totalReceived)}
           detail={
             stats.totalRefunded > 0
@@ -1963,7 +2044,7 @@ export default function Dashboard() {
               : "Payments recorded"
           }
           icon={ArrowDownLeft}
-          tone="blue"
+          tone="green"
           footer={
             <DeltaBadge
               current={stats.totalReceived}
@@ -1974,19 +2055,19 @@ export default function Dashboard() {
         />
 
         <SummaryCard
-          label={`Outstanding dues (${shortLabel})`}
+          label="Outstanding"
           value={formatCurrency(stats.outstanding)}
           detail={`${stats.pendingBillCount} ${stats.pendingBillCount === 1 ? "bill" : "bills"} unpaid`}
           icon={IndianRupee}
-          tone="pink"
+          tone="amber"
         />
 
         <SummaryCard
-          label={`Overdue (${shortLabel})`}
+          label="Overdue"
           value={formatCurrency(stats.overdue)}
           detail={`${stats.overdueBillCount} ${stats.overdueBillCount === 1 ? "bill" : "bills"} past due date`}
           icon={Clock3}
-          tone="purple"
+          tone="pink"
         />
       </section>
 
@@ -1994,7 +2075,7 @@ export default function Dashboard() {
 
       <section
         aria-label="Business statistics"
-        className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 2xl:grid-cols-4"
+        className="kp-strip hidden md:grid grid-cols-2 2xl:grid-cols-4"
       >
         <CompactStat
           label="Active customers"
@@ -2029,11 +2110,11 @@ export default function Dashboard() {
 
       {/* MAIN CONTENT */}
 
-      <section className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,1fr)] 2xl:gap-5">
-        <div className="min-w-0 space-y-4">
+      <section className="grid min-w-0 grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(260px,1fr)] 2xl:gap-3">
+        <div className="contents lg:block lg:min-w-0 lg:space-y-3">
           {/* SALES TREND */}
 
-          <Card className={cardClass}>
+          <Card className={cn(cardClass, "hidden md:block")}>
             <SectionHeader
               icon={BarChart3}
               title="Sales trend"
@@ -2041,11 +2122,11 @@ export default function Dashboard() {
               action={
                 <div className="hidden shrink-0 items-center gap-3 text-[11px] font-semibold text-slate-600 sm:flex">
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-emerald-600" aria-hidden="true" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#718c43]" aria-hidden="true" />
                     Sales
                   </span>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-sm bg-blue-400" aria-hidden="true" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#a8b8a0]" aria-hidden="true" />
                     Received
                   </span>
                 </div>
@@ -2053,8 +2134,8 @@ export default function Dashboard() {
             />
 
             {trend.length === 0 && extrasLoading ? (
-              <div className="p-5" aria-busy="true">
-                <Skeleton className="h-[250px] w-full rounded-2xl" />
+              <div className="p-3" aria-busy="true">
+                <Skeleton className="h-[180px] w-full rounded-xl" />
               </div>
             ) : trend.length === 0 ? (
               <EmptyNote
@@ -2069,22 +2150,22 @@ export default function Dashboard() {
                 description="Create a bill or record a payment to see your trend here."
               />
             ) : (
-              <CardContent className="space-y-4 p-4 sm:p-5">
+              <CardContent className="space-y-3 p-3 sm:p-3">
                 <div className="grid min-w-0 grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3">
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 px-4 py-3">
+                  <div className="min-w-0 px-1 py-2">
                     <p className="text-[11px] font-semibold text-emerald-800">Total sales</p>
                     <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
                       {formatCurrency(trendSummary.totalSales)}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-blue-100 bg-blue-50/60 px-4 py-3">
+                  <div className="min-w-0 px-1 py-2">
                     <p className="text-[11px] font-semibold text-blue-800">Total received</p>
                     <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
                       {formatCurrency(trendSummary.totalReceived)}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3">
-                    <p className="text-[11px] font-semibold text-violet-800">Best day</p>
+                  <div className="min-w-0 px-1 py-2">
+                    <p className="text-[11px] font-semibold text-slate-800">Best day</p>
                     <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
                       {trendSummary.best ? formatCurrency(trendSummary.best.sales) : "—"}
                     </p>
@@ -2147,21 +2228,21 @@ export default function Dashboard() {
             />
 
             {recentBills.length === 0 && recentLoading ? (
-              <div className="space-y-3 p-5" aria-busy="true">
+              <div className="space-y-3 p-3" aria-busy="true">
                 {Array.from({ length: RECENT_PAGE_SIZE }).map((_, i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
+                  <Skeleton key={i} className="h-9 w-full" />
                 ))}
               </div>
             ) : recentBills.length === 0 ? (
-              <div className="flex min-h-[300px] flex-col items-center justify-center px-5 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+              <div className="flex min-h-[140px] flex-col items-center justify-center px-3 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-slate-50 text-slate-600">
                   <Receipt className="h-7 w-7" aria-hidden="true" />
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-slate-900">No bills in this period</h3>
+                <h3 className="mt-2 text-sm font-bold text-slate-900">No bills in this period</h3>
                 <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
                   Try another date range, or create a new bill.
                 </p>
-                <DashButton asChild className="mt-4">
+                <DashButton asChild className="mt-2">
                   <Link to="/bills/new">
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     Create bill
@@ -2170,15 +2251,38 @@ export default function Dashboard() {
               </div>
             ) : (
               <>
+                <div className="divide-y divide-slate-200 px-3 xl:hidden dark:divide-slate-700" aria-busy={recentLoading}>
+                  {recentBills.map((bill) => {
+                    const name = bill.customers?.name || "Walk-in Customer"
+                    const status = getPaymentStatus(bill.payment_status, bill.amount_due)
+                    return (
+                      <article key={bill.id} className="min-w-0 py-3">
+                        <div className="flex min-w-0 items-start gap-2.5">
+                          <CustomerAvatar name={name} photoUrl={bill.customers?.photo_url} className="h-8 w-8" />
+                          <div className="min-w-0 flex-1">
+                            <p className="break-words text-sm font-semibold text-slate-800">{name}</p>
+                            <p className="mt-0.5 break-words text-xs text-slate-500">{bill.bill_number || "—"} · {bill.bill_date ? formatDate(bill.bill_date) : "—"}</p>
+                          </div>
+                          <span className={cn("rounded-full border px-2 py-1 text-[11px] font-semibold", status.className)}>{status.label}</span>
+                        </div>
+                        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-2.5 dark:bg-slate-800">
+                          <div className="min-w-0"><p className="text-xs text-slate-500">Total</p><p className="break-words text-sm font-semibold tabular-nums text-slate-900">{formatCurrency(bill.grand_total)}</p></div>
+                          <div className="min-w-0"><p className="text-xs text-slate-500">Due</p><p className="break-words text-sm font-semibold tabular-nums text-rose-600">{formatCurrency(num(bill.amount_due))}</p></div>
+                        </div>
+                        <DashButton small asChild className="mt-2 w-full"><Link to={`/bills/${bill.id}`}><Eye className="h-4 w-4" aria-hidden="true" /> View bill <ChevronRight className="ml-auto h-4 w-4" aria-hidden="true" /></Link></DashButton>
+                      </article>
+                    )
+                  })}
+                </div>
                 <div
-                  className={`overflow-x-auto px-3 pt-3 transition-opacity sm:px-4 ${
+                  className={`hidden xl:block overflow-x-auto px-3 pt-3 transition-opacity sm:px-4 ${
                     recentLoading ? "opacity-60" : "opacity-100"
                   }`}
                 >
                   <table className="w-full min-w-[760px] text-left">
                     <caption className="sr-only">Recent bills</caption>
                     <thead>
-                      <tr className="bg-[#f5f3fc] text-[11px] font-semibold text-slate-600">
+                      <tr className="bg-[#f1f5f9] text-[11px] font-semibold text-slate-600">
                         <th scope="col" className="rounded-l-xl px-3 py-3">Customer</th>
                         <th scope="col" className="px-3 py-3">Bill no.</th>
                         <th scope="col" className="px-3 py-3">Date</th>
@@ -2204,7 +2308,7 @@ export default function Dashboard() {
                             onKeyDown={(event) => {
                               if (event.key === "Enter") navigate(`/bills/${bill.id}`)
                             }}
-                            className={`cursor-pointer border-b border-[#eeecf5] transition-colors last:border-0 hover:bg-[#f9f8ff] ${FOCUS_RING}`}
+                            className={`cursor-pointer border-b border-[#eeecf5] transition-colors last:border-0 hover:bg-[#f5f6f3] ${FOCUS_RING}`}
                           >
                             <td className="px-3 py-3">
                               <div className="flex items-center gap-2.5">
@@ -2255,7 +2359,7 @@ export default function Dashboard() {
                                 to={`/bills/${bill.id}`}
                                 onClick={(event) => event.stopPropagation()}
                                 aria-label={`View bill ${bill.bill_number || ""} for ${name}`}
-                                className={`mx-auto flex h-8 w-[68px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-violet-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-violet-300 hover:bg-violet-50 ${FOCUS_RING}`}
+                                className={`mx-auto flex h-8 w-[68px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 shadow-sm transition-all hover:border-slate-300 hover:bg-slate-50 ${FOCUS_RING}`}
                               >
                                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                                 View
@@ -2268,7 +2372,7 @@ export default function Dashboard() {
                   </table>
                 </div>
 
-                <div className="flex flex-col gap-3 border-t border-[#eeecf5] bg-white/60 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-col gap-3 border-t border-[#eeecf5] bg-white px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-3">
                   <p className="text-xs font-medium text-slate-600" aria-live="polite">
                     Showing{" "}
                     <span className="font-semibold text-slate-800">
@@ -2315,7 +2419,7 @@ export default function Dashboard() {
                           className={cn(
                             ICON_BTN,
                             "min-w-9 text-xs font-semibold",
-                            recentPage === item && "border-violet-300 bg-violet-100 text-violet-900"
+                            recentPage === item && "border-slate-300 bg-slate-100 text-slate-900"
                           )}
                         >
                           {item}
@@ -2342,7 +2446,7 @@ export default function Dashboard() {
 
           <section
             aria-label="Business performance"
-            className="overflow-hidden rounded-[22px] border border-white/90 bg-white/90 shadow-[0_6px_22px_rgba(80,65,130,0.07)] backdrop-blur-sm"
+            className="kp-panel min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white"
           >
             <SectionHeader
               icon={TrendingUp}
@@ -2358,13 +2462,13 @@ export default function Dashboard() {
               }
             />
 
-            <div className="grid min-w-0 grid-cols-1 gap-4 p-3 sm:p-5">
+            <div className="grid min-w-0 grid-cols-1 gap-3 p-3 sm:p-3">
               {/* COLLECTION RATE */}
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4 sm:p-5">
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3 sm:p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-semibold text-emerald-800">Collection rate</p>
-                    <p className="mt-2 text-[30px] font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
+                    <p className="mt-2 text-2xl font-extrabold leading-none tracking-tight text-slate-900 tabular-nums">
                       {collectionRate}%
                     </p>
                     <p className="mt-1.5 text-xs text-slate-600">
@@ -2372,13 +2476,13 @@ export default function Dashboard() {
                       {formatCurrency(stats.totalSales)} billed
                     </p>
                   </div>
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
                     <Wallet className="h-5 w-5" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div
-                  className="mt-5 h-2.5 overflow-hidden rounded-full bg-rose-100"
+                  className="mt-3 h-2.5 overflow-hidden rounded-full bg-rose-100"
                   role="progressbar"
                   aria-label="Collection rate"
                   aria-valuemin={0}
@@ -2393,7 +2497,7 @@ export default function Dashboard() {
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden="true" />
+                    <span className="h-2 w-2 rounded-full bg-[#718c43]" aria-hidden="true" />
                     <span className="text-slate-600">Collected</span>
                     <span className="font-bold tabular-nums text-slate-900">
                       {formatCurrency(collectedAmount)}
@@ -2410,7 +2514,7 @@ export default function Dashboard() {
               </div>
 
               {/* METRICS */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="kp-strip kp-strip-metrics grid grid-cols-1 xl:grid-cols-2">
                 <MetricTile
                   icon={Receipt}
                   iconClass="bg-blue-50 text-blue-700"
@@ -2438,7 +2542,7 @@ export default function Dashboard() {
 
                 <MetricTile
                   icon={Users}
-                  iconClass="bg-violet-50 text-violet-700"
+                  iconClass="bg-slate-50 text-slate-700"
                   label="Customers with dues"
                   value={pendingCustomers.length >= 5 ? "5+" : pendingCustomers.length}
                   note="Top customers by amount owed"
@@ -2450,37 +2554,37 @@ export default function Dashboard() {
 
         {/* RIGHT COLUMN */}
 
-        <div className="space-y-4">
+        <div className="contents lg:block lg:min-w-0 lg:space-y-3">
           {/* QUICK ACTIONS */}
 
-          <Card className={cardClass}>
-            <SectionHeader icon={Zap} title="Quick actions" description="Jump straight to common tasks." />
+          <Card className={cn(cardClass, "order-first lg:order-none")}>
+            <SectionHeader icon={Zap} title="Quick actions" description="" />
 
-            <CardContent className="grid grid-cols-1 gap-2.5 p-3 sm:grid-cols-2 sm:p-4">
+            <CardContent className="kp-strip kp-strip-actions grid grid-cols-2 m-3 p-0">
               <QuickAction
                 title="Create bill"
-                description="Make a new bill"
+                description="New invoice"
                 icon={Plus}
                 to="/bills/new"
                 tone="green"
               />
               <QuickAction
                 title="Customers"
-                description="View or add customers"
+                description="Customer ledger"
                 icon={UserPlus}
                 to="/customers"
                 tone="blue"
               />
               <QuickAction
                 title="Items"
-                description="Manage your items"
+                description="Manage inventory"
                 icon={Box}
                 to="/items"
                 tone="purple"
               />
               <QuickAction
                 title="Reminders"
-                description="Send payment reminders"
+                description="Payment alerts"
                 icon={Bell}
                 to="/reminders"
                 tone="amber"
@@ -2490,16 +2594,16 @@ export default function Dashboard() {
 
           {/* BUSINESS SUMMARY */}
 
-          <Card className={cardClass}>
+          <Card className={cn(cardClass, "hidden md:block")}>
             <SectionHeader
               icon={TrendingUp}
               title="Business summary"
               description="Your khata at a glance."
             />
 
-            <CardContent className="px-5 py-1">
+            <CardContent className="px-3 py-1">
               <BusinessSummaryRow
-                label={`Sales (${shortLabel})`}
+                label="Total sales"
                 value={formatCurrency(stats.totalSales)}
                 icon={Receipt}
                 tone="blue"
@@ -2555,10 +2659,10 @@ export default function Dashboard() {
                     <li key={bill.id}>
                       <Link
                         to={`/bills/${bill.id}`}
-                        className={`flex cursor-pointer items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#faf9ff] ${FOCUS_RING}`}
+                        className={`flex cursor-pointer items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#f5f6f3] ${FOCUS_RING}`}
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <CustomerAvatar name={name} photoUrl={bill.customers?.photo_url} className="h-10 w-10" />
+                          <CustomerAvatar name={name} photoUrl={bill.customers?.photo_url} className="h-8 w-8" />
                           <div className="min-w-0">
                             <p className="truncate text-[13px] font-bold text-slate-800">{name}</p>
                             <p className="mt-0.5 text-[11px] text-slate-500">
@@ -2580,7 +2684,7 @@ export default function Dashboard() {
 
           {/* PAYMENT MODES */}
 
-          <Card className={cardClass}>
+          <Card className={cn(cardClass, "hidden md:block")}>
             <SectionHeader
               icon={PieChart}
               title="Payment modes"
@@ -2594,7 +2698,7 @@ export default function Dashboard() {
                 description="Payments will be grouped by cash, UPI, card and more."
               />
             ) : (
-              <CardContent className="space-y-4 p-5">
+              <CardContent className="space-y-3 p-3">
                 <div
                   className="flex h-3 overflow-hidden rounded-full bg-slate-100"
                   role="img"
@@ -2639,7 +2743,7 @@ export default function Dashboard() {
 
           {/* DUES AGING */}
 
-          <Card className={cardClass}>
+          <Card className={cn(cardClass, "hidden md:block")}>
             <SectionHeader
               icon={Hourglass}
               title="Dues aging"
@@ -2653,7 +2757,7 @@ export default function Dashboard() {
                 description="No unpaid bills for this period."
               />
             ) : (
-              <CardContent className="space-y-4 p-5">
+              <CardContent className="space-y-3 p-3">
                 {AGING_BUCKETS.map((bucket) => {
                   const item = aging[bucket.key]
                   const percent = agingTotal > 0 ? (item.amount / agingTotal) * 100 : 0
@@ -2708,7 +2812,7 @@ export default function Dashboard() {
             />
 
             {pendingCustomers.length === 0 ? (
-              <div className="flex items-center gap-3 px-5 py-8">
+              <div className="flex items-center gap-3 px-3 py-8">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-50">
                   <CheckCircle2 className="h-6 w-6 text-emerald-600" aria-hidden="true" />
                 </div>
@@ -2719,9 +2823,9 @@ export default function Dashboard() {
               </div>
             ) : (
               <>
-                <div className="mx-4 mt-4 rounded-xl border border-rose-100 bg-rose-50/70 px-4 py-3">
+                <div className="mx-4 mt-2 rounded-xl border border-rose-100 bg-rose-50/70 px-4 py-3">
                   <p className="text-xs font-semibold text-rose-600">Total pending amount</p>
-                  <p className="mt-1 text-xl font-bold tracking-tight tabular-nums text-rose-700">
+                  <p className="mt-1 text-lg font-bold tracking-tight tabular-nums text-rose-700">
                     {formatCurrency(stats.outstanding)}
                   </p>
                   <p className="mt-0.5 text-[11px] text-rose-600/80">
@@ -2733,7 +2837,7 @@ export default function Dashboard() {
                   {pendingCustomers.map((customer, index) => (
                     <li
                       key={customer.key}
-                      className="flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-[#faf9ff]"
+                      className="flex items-center justify-between gap-3 px-3 py-2.5 transition-colors hover:bg-[#f5f6f3]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <CustomerAvatar
@@ -2769,7 +2873,7 @@ export default function Dashboard() {
                   ))}
                 </ul>
 
-                <div className="border-t border-[#eeecf5] px-5 py-3">
+                <div className="border-t border-[#eeecf5] px-3 py-3">
                   <DashButton asChild className="w-full">
                     <Link to="/dues">
                       Review all pending payments
@@ -2809,7 +2913,7 @@ export default function Dashboard() {
                           <CustomerAvatar
                             name={name}
                             photoUrl={payment.customers?.photo_url}
-                            className="h-10 w-10"
+                            className="h-8 w-8"
                           />
                           <span
                             className={`absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full ring-2 ring-white ${
@@ -2843,7 +2947,7 @@ export default function Dashboard() {
                   )
 
                   const rowClass =
-                    "flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#faf9ff]"
+                    "flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-[#f5f6f3]"
 
                   return (
                     <li key={payment.id}>
@@ -2865,7 +2969,7 @@ export default function Dashboard() {
 
       {/* FOOTER */}
 
-      <footer className="flex flex-col justify-between gap-2 rounded-xl border border-white/80 bg-white/65 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center">
+      <footer className="hidden md:flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
           <Store className="h-4 w-4 text-emerald-700" aria-hidden="true" />
           <span>

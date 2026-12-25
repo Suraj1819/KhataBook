@@ -75,10 +75,10 @@ import { toast } from "sonner"
 const ATTACHMENT_BUCKET = "bill_attachments"
 
 const cardClass =
-  "overflow-hidden rounded-[20px] border border-white/80 dark:border-slate-700 bg-white/85 dark:bg-slate-900/85 shadow-[0_5px_18px_rgba(80,65,130,0.07)] backdrop-blur-sm"
+  "overflow-hidden rounded-[20px] border border-[#e2e5e0] dark:border-[#373d39] bg-white dark:bg-[#222624] shadow-none "
 
 const fieldClass =
-  "h-11 rounded-xl border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
+  "h-11 rounded-xl border-slate-100 dark:border-[#373d39] bg-white dark:bg-[#222624] text-sm shadow-none transition-colors placeholder:text-slate-400 focus-visible:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/20"
 
 const num = (value) => Number(value) || 0
 const round2 = (value) => Math.round(num(value) * 100) / 100
@@ -222,12 +222,12 @@ function Skeleton({ className = "" }) {
 function PageSkeleton() {
   return (
     <div
-      className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] dark:bg-slate-950 px-3 py-5 sm:px-5 lg:px-6"
+      className="bd-page min-h-full w-full min-w-0 space-y-3 rounded-xl bg-[#f5f6f3] dark:bg-[#171a19] px-3 py-5 sm:px-5 lg:px-6"
       aria-busy="true"
       aria-label="Loading bill"
     >
       <Skeleton className="h-16 w-80" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
+      <div className="bd-overview grid grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-[104px] rounded-[20px]" />
         ))}
@@ -244,7 +244,7 @@ const TONES = {
   green: "bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300",
   blue: "bg-blue-100/80 dark:bg-blue-950/50 text-blue-700 dark:text-blue-300",
   pink: "bg-pink-100/80 dark:bg-pink-950/50 text-pink-700 dark:text-pink-300",
-  purple: "bg-violet-100/80 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300",
+  purple: "bg-slate-100/80 dark:bg-[#171a19]/50 text-slate-700 dark:text-slate-300",
   amber: "bg-amber-100/80 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300",
 }
 
@@ -258,34 +258,21 @@ const ACCENTS = {
 
 function SummaryCard({ label, value, detail, icon: Icon, tone = "green", valueClass = "text-[#151934] dark:text-slate-100", children }) {
   return (
-    <Card className="overflow-hidden rounded-[20px] border border-white/80 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 shadow-[0_4px_15px_rgba(80,65,130,0.07)] backdrop-blur-sm">
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex min-w-0 items-center gap-4">
-          <div
-            className={`flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full ${TONES[tone]}`}
-          >
-            <Icon className="h-7 w-7" strokeWidth={1.9} aria-hidden="true" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-medium text-slate-600 dark:text-slate-300">{label}</p>
-            <h3
-              className={`mt-1.5 break-words text-[23px] font-bold leading-tight tracking-tight tabular-nums ${valueClass}`}
-            >
-              {value}
-            </h3>
-            <p className={`mt-1.5 text-xs font-semibold ${ACCENTS[tone]}`}>{detail}</p>
-          </div>
-        </div>
-        {children}
-      </CardContent>
-    </Card>
+    <div className="bd-stat min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <Icon className={`h-[18px] w-[18px] shrink-0 ${ACCENTS[tone]}`} aria-hidden="true" />
+        <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">{label}</p>
+      </div>
+      <h3 className={`bd-value mt-2 font-semibold tabular-nums tracking-tight ${valueClass}`}>{value}</h3>
+      <p className="bd-detail mt-1 text-xs text-slate-500 dark:text-slate-400">{detail}</p>
+      {children}
+    </div>
   )
 }
 
 function SectionHeader({ icon: Icon, title, description, action }) {
   return (
-    <div className="flex flex-col items-stretch gap-3 border-b border-[#eae7f4] dark:border-slate-700 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
+    <div className="flex flex-col items-stretch gap-3 border-b border-[#e2e5e0] dark:border-[#373d39] px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5">
       <div className="flex min-w-0 items-center gap-3">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">
           <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
@@ -334,7 +321,7 @@ function StatusPill({ status }) {
 function EmptyState({ icon: Icon, title, description }) {
   return (
     <div className="flex min-h-[180px] flex-col items-center justify-center px-5 py-8 text-center">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-300">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 dark:bg-[#171a19]/30 text-slate-600 dark:text-slate-300">
         <Icon className="h-7 w-7" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-sm font-bold text-slate-900 dark:text-slate-100">{title}</h3>
@@ -357,7 +344,7 @@ function ErrorBanner({ message, onRetry }) {
         </span>
       </div>
 
-      <Button size="sm" variant="outline" onClick={onRetry} className="shrink-0 border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-900 shadow-sm">
+      <Button size="sm" variant="outline" onClick={onRetry} className="shrink-0 border-rose-200 dark:border-rose-900/60 bg-white dark:bg-[#222624] shadow-none">
         Try again
       </Button>
     </div>
@@ -386,7 +373,7 @@ function InfoRow({ label, children }) {
 function ContactLine({ icon: Icon, children, align = "center" }) {
   return (
     <div className={`flex ${align === "start" ? "items-start" : "items-center"} gap-3 text-sm text-slate-600 dark:text-slate-300`}>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-50 dark:bg-violet-950/30 text-violet-700 dark:text-violet-300">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-50 dark:bg-[#171a19]/30 text-slate-700 dark:text-slate-300">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <span className="min-w-0 break-words">{children}</span>
@@ -394,7 +381,7 @@ function ContactLine({ icon: Icon, children, align = "center" }) {
   )
 }
 
-function Avatar({ name, className = "bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300" }) {
+function Avatar({ name, className = "bg-slate-100 dark:bg-[#171a19]/50 text-slate-700 dark:text-slate-300" }) {
   return (
     <div
       aria-hidden="true"
@@ -440,7 +427,7 @@ function PageHeader({
   }).format(new Date())
 
   const actionButtonClass =
-    "inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-medium leading-none text-slate-700 dark:text-slate-300 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-violet-300 dark:hover:border-slate-500 hover:bg-violet-50 dark:hover:bg-slate-800 hover:text-violet-800 dark:hover:text-violet-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 sm:w-auto sm:px-4"
+    "inline-flex h-11 w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-sm font-medium leading-none text-slate-700 dark:text-slate-300 shadow-none transition-all duration-200  hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-300  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60 sm:w-auto sm:px-4"
 
   return (
     <header className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -450,7 +437,7 @@ function PageHeader({
           variant="outline"
           size="icon"
           aria-label="Back to bills"
-          className="mt-1 h-11 w-11 shrink-0 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm transition-all hover:-translate-y-px hover:border-violet-300 dark:hover:border-slate-500 hover:bg-violet-50 dark:hover:bg-slate-800 hover:shadow-md"
+          className="mt-1 h-11 w-11 shrink-0 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] shadow-none transition-all  hover:border-slate-300 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800 "
         >
           <Link to="/bills">
             <ArrowLeft className="h-4 w-4" />
@@ -472,7 +459,7 @@ function PageHeader({
           </nav>
 
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="max-w-full truncate text-xl font-bold leading-tight tracking-tight text-[#171a39] dark:text-slate-100 sm:text-[30px]">
+            <h1 className="max-w-full truncate text-xl font-bold leading-tight tracking-tight text-[#171a39] dark:text-slate-100 sm:text-2xl">
               {bill.bill_number || "Bill details"}
             </h1>
             <StatusPill status={status} />
@@ -481,7 +468,7 @@ function PageHeader({
               <button
                 type="button"
                 onClick={copyBillNumber}
-                className="shrink-0 rounded-lg p-1.5 text-slate-400 dark:text-slate-500 transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                className="shrink-0 rounded-lg p-1.5 text-slate-400 dark:text-slate-500 transition-colors hover:bg-white dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
                 aria-label="Copy bill number"
                 title="Copy bill number"
               >
@@ -511,7 +498,7 @@ function PageHeader({
 
       <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
         <div
-          className="col-span-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm font-medium leading-none text-slate-700 dark:text-slate-300 shadow-sm sm:col-span-1 sm:w-auto sm:px-4"
+          className="col-span-2 hidden h-11 w-full sm:flex items-center justify-center gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-sm font-medium leading-none text-slate-700 dark:text-slate-300 shadow-none sm:col-span-1 sm:w-auto sm:px-4"
           aria-label={`Today, ${currentDateLabel}`}
           title={`Today, ${currentDateLabel}`}
         >
@@ -564,7 +551,7 @@ function PageHeader({
           <Button
             type="button"
             onClick={onRecordPayment}
-            className={`${actionButtonClass} col-span-2 sm:col-span-1`}
+            className={`${actionButtonClass} bd-primary col-span-2 sm:col-span-1`}
           >
             <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Record payment</span>
@@ -583,7 +570,8 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
   return (
     <Panel
       icon={ShoppingBag}
-      title="Bill items"
+      title="Purchased items"
+      className="bd-items"
       description={`${items.length} ${items.length === 1 ? "item" : "items"} · ${totalQty} total quantity`}
       action={
         <div className="flex w-full min-w-0 items-center justify-end gap-2 sm:w-auto sm:shrink-0">
@@ -591,7 +579,7 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
             type="button"
             variant="outline"
             onClick={onExportCSV}
-            className="h-9 min-w-0 flex-1 gap-1.5 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:-translate-y-px hover:bg-violet-50 dark:hover:bg-slate-800 hover:text-violet-800 dark:hover:text-violet-300 hover:shadow-md sm:flex-none sm:px-3"
+            className="h-9 min-w-0 flex-1 gap-1.5 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-2 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-none transition-all  hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-300  sm:flex-none sm:px-3"
           >
             <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Export CSV</span>
@@ -600,7 +588,7 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
             type="button"
             variant="outline"
             onClick={onExportPDF}
-            className="h-9 min-w-0 flex-1 gap-1.5 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-sm transition-all hover:-translate-y-px hover:bg-violet-50 dark:hover:bg-slate-800 hover:text-violet-800 dark:hover:text-violet-300 hover:shadow-md sm:flex-none sm:px-3"
+            className="h-9 min-w-0 flex-1 gap-1.5 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-2 text-xs font-medium text-slate-700 dark:text-slate-300 shadow-none transition-all  hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-800 dark:hover:text-slate-300  sm:flex-none sm:px-3"
           >
             <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Export PDF</span>
@@ -621,11 +609,11 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
       ) : (
         <>
           {/* Desktop */}
-          <div className="hidden overflow-x-auto px-3 pb-3 pt-3 sm:px-4 md:block">
-            <table className="w-full min-w-[760px] text-left">
+          <div className="bd-item-scroll hidden overflow-x-auto md:block">
+            <table className="bd-item-table w-full min-w-[690px] text-left">
               <caption className="sr-only">Items in {bill.bill_number}</caption>
               <thead>
-                <tr className="bg-[#f5f3fc] dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <tr className="bg-[#f1f4ef] dark:bg-[#292e2b] text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                   <th scope="col" className="w-12 rounded-l-xl px-3 py-3">#</th>
                   <th scope="col" className="px-3 py-3">Item</th>
                   <th scope="col" className="px-3 py-3 text-right">Qty</th>
@@ -641,24 +629,24 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
                 {items.map((item, index) => (
                   <tr
                     key={item.id || index}
-                    className="border-b border-[#eeecf5] dark:border-slate-700 transition-colors last:border-0 hover:bg-[#f9f8ff] dark:hover:bg-slate-800"
+                    className="border-b border-[#e2e5e0] dark:border-[#373d39] transition-colors last:border-0 hover:bg-[#f5f6f3] dark:hover:bg-slate-800"
                   >
                     <td className="px-3 py-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950/50 text-[11px] font-bold text-violet-700 dark:text-violet-300">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 dark:bg-[#171a19]/50 text-[11px] font-bold text-slate-700 dark:text-slate-300">
                         {index + 1}
                       </span>
                     </td>
                     <td className="px-3 py-3">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">{item.item_name || "Item"}</p>
+                      <div className="bd-product"><span className="bd-product-icon" aria-hidden="true">{getInitials(item.item_name || "Item")}</span><div className="min-w-0"><p className="text-sm font-semibold text-slate-800 dark:text-slate-200">{item.item_name || "Item"}</p>
                       {item.description && (
                         <p className="mt-0.5 max-w-xs text-[11px] text-slate-500 dark:text-slate-400">{item.description}</p>
-                      )}
+                      )}</div></div>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                      {num(item.quantity)} {item.unit || ""}
+                      <span className="bd-qty">{num(item.quantity)} {item.unit || ""}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right text-xs tabular-nums text-slate-600 dark:text-slate-300">
-                      {formatCurrency(item.rate)}
+                      <span className="bd-rate">{formatCurrency(item.rate)}</span>
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right text-xs tabular-nums text-slate-600 dark:text-slate-300">
                       {num(item.discount) > 0 ? `-${formatCurrency(item.discount)}` : "—"}
@@ -680,7 +668,7 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
               </tbody>
 
               <tfoot>
-                <tr className="border-t border-[#eae7f4] dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/70">
+                <tr className="border-t border-[#e2e5e0] dark:border-[#373d39] bg-[#f8f9f6] dark:bg-[#292e2b]">
                   <td className="px-3 py-3.5" />
                   <td className="px-3 py-3.5 text-xs font-bold text-slate-700 dark:text-slate-300">Total</td>
                   <td className="px-3 py-3.5 text-right text-xs font-bold tabular-nums text-slate-700 dark:text-slate-300">
@@ -702,11 +690,11 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
           {/* Mobile */}
           <div className="divide-y divide-[#eeecf5] dark:divide-slate-800 md:hidden">
             {items.map((item, index) => (
-              <div key={item.id || index} className="space-y-3 p-4">
+              <div key={item.id || index} className="bd-mobile-item space-y-2 p-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-2.5">
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-100 dark:bg-violet-950/50 text-[11px] font-bold text-violet-700 dark:text-violet-300">
-                      {index + 1}
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-[#171a19]/50 text-[11px] font-bold text-slate-700 dark:text-slate-300">
+                      {getInitials(item.item_name || "Item")}
                     </span>
                     <div className="min-w-0">
                       <p className="break-words text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -722,7 +710,7 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
                   </p>
                 </div>
 
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#ece9f5] dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/70 p-3">
+                <dl className="bd-mobile-facts grid grid-cols-2 gap-x-3 gap-y-2 p-2">
                   {[
                     ["Quantity", `${num(item.quantity)} ${item.unit || ""}`],
                     ["Rate", formatCurrency(item.rate)],
@@ -732,14 +720,14 @@ function ItemsCard({ bill, items, onExportCSV, onExportPDF }) {
                   ].map(([label, value]) => (
                     <div key={label}>
                       <dt className="text-[11px] text-slate-500 dark:text-slate-400">{label}</dt>
-                      <dd className="mt-0.5 text-xs font-semibold text-slate-700 dark:text-slate-300">{value}</dd>
+                      <dd className="mt-0.5 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">{value}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
             ))}
 
-            <div className="flex items-center justify-between bg-[#faf9ff] dark:bg-slate-800/70 px-4 py-3.5">
+            <div className="flex items-center justify-between bg-[#f8f9f6] dark:bg-[#292e2b] px-4 py-3.5">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300">Total ({totalQty} qty)</span>
               <span className="text-sm font-bold tabular-nums text-slate-950 dark:text-slate-50">
                 {formatCurrency(itemsTotal)}
@@ -789,7 +777,7 @@ function AmountBreakdownCard({ bill, totals }) {
           </div>
         </div>
 
-        <div className="rounded-xl border border-dashed border-violet-200 dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/70 px-4 py-3">
+        <div className="rounded-xl border border-dashed border-slate-200 dark:border-[#373d39] bg-[#f8f9f6] dark:bg-[#292e2b] px-4 py-3">
           <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Amount in words</p>
           <p className="mt-1 text-sm font-medium leading-5 text-slate-800 dark:text-slate-200">
             {amountInWords(totals.grandTotal)}
@@ -878,7 +866,7 @@ function PaymentSummaryCard({ totals, isFullyPaid, dueInfo, onRecordPayment }) {
           <Button
             type="button"
             onClick={onRecordPayment}
-            className="h-11 w-full gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800"
+            className="bd-primary h-11 w-full gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] font-semibold text-slate-700 dark:text-slate-300 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Record payment
@@ -1312,7 +1300,7 @@ function PaymentHistoryCard({ bill, payments, advanceAllocations = [], totals, i
   }
 
   const dotStyles = {
-    issued: "border-slate-300 bg-white dark:bg-slate-900",
+    issued: "border-slate-300 bg-white dark:bg-[#222624]",
     advance: "border-blue-300 bg-blue-100 dark:bg-blue-950/50",
     payment: "border-emerald-500 bg-emerald-100 dark:bg-emerald-950/50",
     refund: "border-rose-400 bg-rose-100 dark:bg-rose-950/50",
@@ -1330,7 +1318,7 @@ function PaymentHistoryCard({ bill, payments, advanceAllocations = [], totals, i
             variant="outline"
             size="sm"
             onClick={exportHistoryCSV}
-            className="h-9 shrink-0 gap-1.5 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800"
+            className="h-9 shrink-0 gap-1.5 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800"
             title="Export payment history as CSV"
           >
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
@@ -1341,7 +1329,7 @@ function PaymentHistoryCard({ bill, payments, advanceAllocations = [], totals, i
             variant="outline"
             size="sm"
             onClick={exportHistoryPDF}
-            className="h-9 shrink-0 gap-1.5 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800"
+            className="h-9 shrink-0 gap-1.5 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800"
             title="Export payment history as PDF"
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
@@ -1353,7 +1341,7 @@ function PaymentHistoryCard({ bill, payments, advanceAllocations = [], totals, i
               variant="outline"
               size="sm"
               onClick={onAddPayment}
-              className="h-9 shrink-0 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800"
+              className="h-9 shrink-0 gap-2 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <Plus className="h-4 w-4" aria-hidden="true" />
               Add payment
@@ -1405,7 +1393,7 @@ function PaymentHistoryCard({ bill, payments, advanceAllocations = [], totals, i
         <li className="relative flex gap-4">
           <span
             className={`relative mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-2 ${
-              isFullyPaid ? "border-emerald-600 bg-emerald-600" : "border-dashed border-slate-300 bg-white dark:bg-slate-900"
+              isFullyPaid ? "border-emerald-600 bg-emerald-600" : "border-dashed border-slate-300 bg-white dark:bg-[#222624]"
             }`}
             aria-hidden="true"
           />
@@ -1487,7 +1475,7 @@ function CustomerCard({ bill, customer, shop, totals }) {
             asChild
             variant="outline"
             size="sm"
-            className="h-9 shrink-0 gap-1.5 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800"
+            className="h-9 shrink-0 gap-1.5 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             <Link to={`/customers/${customer.id}`}>
               Account
@@ -1499,7 +1487,7 @@ function CustomerCard({ bill, customer, shop, totals }) {
     >
       <CardContent className="space-y-4 p-5">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-violet-100 dark:border-slate-700 bg-violet-100 dark:bg-violet-950/50 text-sm font-bold text-violet-700 dark:text-violet-300 shadow-sm">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-100 dark:border-[#373d39] bg-slate-100 dark:bg-[#171a19]/50 text-sm font-bold text-slate-700 dark:text-slate-300 shadow-none">
             {getInitials(customer.name)}
             {customerPhoto && !photoFailed && (
               <img
@@ -1541,7 +1529,7 @@ function CustomerCard({ bill, customer, shop, totals }) {
               <Button
                 asChild
                 variant="outline"
-                className="h-10 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+                className="h-10 gap-2 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
               >
                 <a href={`tel:${customer.mobile}`}>
                   <Phone className="h-4 w-4" aria-hidden="true" />
@@ -1557,7 +1545,7 @@ function CustomerCard({ bill, customer, shop, totals }) {
               onClick={sendReminder}
               disabled={totals.amountDue <= 0}
               title={totals.amountDue <= 0 ? "No pending amount" : "Send payment reminder on WhatsApp"}
-              className="h-10 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 disabled:opacity-50 shadow-sm"
+              className="h-10 gap-2 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 shadow-none"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Remind
@@ -1607,7 +1595,7 @@ function ShopCard({ shop }) {
     <Panel icon={Store} title="Shop" description="Bill issued by">
       <CardContent className="space-y-4 p-5">
         <div className="flex items-center gap-3">
-          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-emerald-100 dark:border-emerald-900/60 bg-emerald-100 dark:bg-emerald-950/50 text-sm font-bold text-emerald-700 dark:text-emerald-300 shadow-sm">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-emerald-100 dark:border-emerald-900/60 bg-emerald-100 dark:bg-emerald-950/50 text-sm font-bold text-emerald-700 dark:text-emerald-300 shadow-none">
             {getInitials(shop?.name)}
             {shopPhoto && !photoFailed && (
               <img
@@ -1623,7 +1611,7 @@ function ShopCard({ shop }) {
           <div className="min-w-0">
             <p className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{shop.name || "Shop"}</p>
             {shop.gstin && (
-              <span className="mt-1 inline-flex rounded-full border border-violet-100 dark:border-slate-700 bg-violet-50 dark:bg-violet-950/30 px-2.5 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">
+              <span className="mt-1 inline-flex rounded-full border border-slate-100 dark:border-[#373d39] bg-slate-50 dark:bg-[#171a19]/30 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
                 GSTIN {shop.gstin}
               </span>
             )}
@@ -1648,7 +1636,7 @@ function ShopCard({ shop }) {
 
 function BillInfoCard({ bill, status, overdue, dueInfo }) {
   const dueTone = {
-    slate: "border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300",
+    slate: "border-slate-200 dark:border-[#373d39] bg-slate-100 dark:bg-[#292e2b] text-slate-600 dark:text-slate-300",
     emerald: "border-emerald-200 dark:border-emerald-800 bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300",
     amber: "border-amber-200 dark:border-amber-900/60 bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300",
     red: "border-rose-200 dark:border-rose-900/60 bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300",
@@ -1697,7 +1685,7 @@ function AttachmentCard({ url, deleting, onDelete, onPreview }) {
             variant="outline"
             size="sm"
             onClick={onPreview}
-            className="h-9 gap-1.5 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+            className="h-9 gap-1.5 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             Preview
@@ -1710,7 +1698,7 @@ function AttachmentCard({ url, deleting, onDelete, onPreview }) {
             disabled={deleting}
             aria-label="Delete attachment"
             title="Delete attachment"
-            className="h-9 w-9 rounded-xl text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 shadow-sm"
+            className="h-9 w-9 rounded-xl text-rose-600 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 shadow-none"
           >
             {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
           </Button>
@@ -1722,7 +1710,7 @@ function AttachmentCard({ url, deleting, onDelete, onPreview }) {
           type="button"
           onClick={onPreview}
           aria-label="Preview attached bill"
-          className="group relative block w-full overflow-hidden rounded-2xl border border-[#ece9f5] dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/70 text-left transition-all hover:border-violet-300 dark:hover:border-slate-500 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+          className="group relative block w-full overflow-hidden rounded-2xl border border-[#e2e5e0] dark:border-[#373d39] bg-[#f8f9f6] dark:bg-[#292e2b] text-left transition-all hover:border-slate-300 dark:hover:border-slate-500  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
         >
           <div className="flex aspect-[4/3] items-center justify-center overflow-hidden p-2">
             {isImageUrl(url) ? (
@@ -1735,7 +1723,7 @@ function AttachmentCard({ url, deleting, onDelete, onPreview }) {
             )}
           </div>
           <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 opacity-0 transition-opacity group-hover:opacity-100">
-            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 shadow-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-lg bg-white dark:bg-[#222624] px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-slate-100 shadow-none">
               <Eye className="h-3.5 w-3.5" aria-hidden="true" />
               Preview
             </span>
@@ -1763,7 +1751,7 @@ function NotesCard({ notes }) {
 function DeleteAttachmentDialog({ open, onOpenChange, deleting, onConfirm }) {
   return (
     <Dialog open={open} onOpenChange={(next) => !deleting && onOpenChange(next)}>
-      <DialogContent className="max-w-sm rounded-[20px] p-6">
+      <DialogContent className="bd-dialog max-w-sm rounded-[20px] p-6">
         <div className="flex flex-col items-center text-center">
           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300">
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
@@ -1779,7 +1767,7 @@ function DeleteAttachmentDialog({ open, onOpenChange, deleting, onConfirm }) {
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={deleting}
-            className="h-11 w-full rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-violet-50 dark:hover:bg-slate-800 sm:w-auto"
+            className="h-11 w-full rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] hover:bg-slate-50 dark:hover:bg-slate-800 sm:w-auto"
           >
             Cancel
           </Button>
@@ -1787,7 +1775,7 @@ function DeleteAttachmentDialog({ open, onOpenChange, deleting, onConfirm }) {
             type="button"
             onClick={onConfirm}
             disabled={deleting}
-            className="h-11 w-full rounded-xl bg-rose-600 text-white hover:bg-rose-700 sm:w-auto shadow-sm"
+            className="h-11 w-full rounded-xl bg-rose-600 text-white hover:bg-rose-700 sm:w-auto shadow-none"
           >
             {deleting ? (
               <>
@@ -1877,10 +1865,10 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !saving && onClose()}>
-      <DialogContent className="max-h-[92vh] gap-0 overflow-hidden rounded-[20px] border-0 p-0 shadow-[0_12px_32px_rgba(80,65,130,0.25)] sm:max-w-md">
-        <DialogHeader className="border-b border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-6 pb-5 pt-6 text-left">
+      <DialogContent className="bd-dialog flex max-h-[92dvh] w-[calc(100vw-1.5rem)] flex-col gap-0 overflow-hidden rounded-[20px] border-0 p-0 shadow-none sm:max-w-md">
+        <DialogHeader className="border-b border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-6 pb-5 pt-6 text-left">
           <div className="flex items-start gap-4 pr-6">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-sm">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white shadow-none">
               <ArrowDownLeft className="h-5 w-5" aria-hidden="true" />
             </div>
             <div>
@@ -1894,9 +1882,9 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
           </div>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="flex max-h-[calc(92vh-110px)] flex-col">
-          <div className="flex-1 space-y-5 overflow-y-auto bg-white dark:bg-slate-900 px-6 py-6">
-            <div className="rounded-2xl border border-[#ece9f5] dark:border-slate-700 bg-[#faf9ff] dark:bg-slate-800/70 p-4">
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-white dark:bg-[#222624] px-6 py-6">
+            <div className="rounded-2xl border border-[#e2e5e0] dark:border-[#373d39] bg-[#f8f9f6] dark:bg-[#292e2b] p-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -1906,7 +1894,7 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
                 </div>
                 <StatusPill status={status} />
               </div>
-              <div className="mt-3 border-t border-[#eae7f4] dark:border-slate-700 pt-3">
+              <div className="mt-3 border-t border-[#e2e5e0] dark:border-[#373d39] pt-3">
                 <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Pending amount</p>
                 <p className="mt-1 text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-300 tabular-nums">
                   {formatCurrency(totals.amountDue)}
@@ -1955,8 +1943,8 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
                       className={fieldClass}
                     />
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => setAdvanceAmount("0")} className="rounded-full border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40">Don't use</button>
-                      <button type="button" onClick={() => setAdvanceAmount(String(round2(Math.min(availableAdvance, totals.amountDue))))} className="rounded-full border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40">Use maximum</button>
+                      <button type="button" onClick={() => setAdvanceAmount("0")} className="rounded-full border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-[#222624] px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40">Don't use</button>
+                      <button type="button" onClick={() => setAdvanceAmount(String(round2(Math.min(availableAdvance, totals.amountDue))))} className="rounded-full border border-blue-200 dark:border-blue-900/60 bg-white dark:bg-[#222624] px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-950/40">Use maximum</button>
                     </div>
                   </div>
                 ) : !advanceLoading ? (
@@ -1994,7 +1982,7 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
                     key={fraction}
                     type="button"
                     onClick={() => setAmount(String(round2(totals.amountDue * fraction)))}
-                    className="rounded-full border border-violet-100 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors hover:bg-violet-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+                    className="rounded-full border border-slate-100 dark:border-[#373d39] bg-white dark:bg-[#222624] px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
                   >
                     {fraction === 1 ? "Full amount" : `${fraction * 100}%`}
                   </button>
@@ -2006,13 +1994,13 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
               <div className="space-y-1.5">
                 <Label className="text-[13px] font-medium text-slate-700 dark:text-slate-300">Payment mode</Label>
                 <Select value={mode} onValueChange={setMode}>
-                  <SelectTrigger className={fieldClass}>
+                  <SelectTrigger className={`${fieldClass} bd-mode-trigger`}>
                     <SelectValue placeholder="Select payment mode" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bd-select max-h-[min(280px,45vh)] rounded-xl">
                     {PAYMENT_MODES.map((item) => (
                       <SelectItem key={item} value={item}>
-                        {item}
+                        <span className="inline-flex items-center gap-2"><CreditCard className="h-4 w-4 text-emerald-600" aria-hidden="true" />{item}</span>
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -2050,20 +2038,20 @@ function RecordPaymentDialog({ open, onClose, bill, status, customer, totals, to
             )}
           </div>
 
-          <DialogFooter className="border-t border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-6 py-4 sm:justify-end sm:gap-2">
+          <DialogFooter className="border-t border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-6 py-4 sm:justify-end sm:gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
               disabled={saving}
-              className="h-11 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+              className="h-11 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-5 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={saving || !isValid}
-              className="h-11 gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-6 text-sm font-semibold text-slate-700 dark:text-slate-300 shadow-sm hover:bg-violet-50 dark:hover:bg-slate-800 disabled:opacity-50"
+              className="bd-primary h-11 gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] px-6 text-sm font-semibold text-slate-700 dark:text-slate-300 shadow-none hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
             >
               {saving ? (
                 <>
@@ -2095,7 +2083,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bill-preview-dialog flex max-h-[94vh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-[20px] p-0">
+      <DialogContent className="bd-dialog bill-preview-dialog flex max-h-[94vh] w-[calc(100vw-1.5rem)] max-w-4xl flex-col gap-0 overflow-hidden rounded-[20px] p-0">
         {/* Print only the invoice sheet, not the page or the popup chrome */}
         <style>{`
           @media print {
@@ -2108,7 +2096,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
           }
         `}</style>
 
-        <DialogHeader className="border-b border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-4 text-left">
+        <DialogHeader className="border-b border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-4 text-left">
           <div className="flex items-center gap-3 pr-8">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">
               <Eye className="h-5 w-5" aria-hidden="true" />
@@ -2122,10 +2110,10 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
           </div>
         </DialogHeader>
 
-        <div className="bill-preview-scroll min-h-0 flex-1 overflow-y-auto bg-[#efedf7] dark:bg-slate-800 p-3 sm:p-6">
+        <div className="bill-preview-scroll min-h-0 flex-1 overflow-y-auto bg-[#efedf7] dark:bg-[#292e2b] p-3 sm:p-6">
           <article
             id="bill-print-area"
-            className="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 shadow-[0_2px_12px_rgba(15,23,42,0.10)]"
+            className="mx-auto max-w-3xl overflow-hidden rounded-xl bg-white dark:bg-[#222624] text-slate-800 dark:text-slate-200 shadow-none"
           >
             {/* Letterhead */}
             <div className="flex flex-col gap-4 px-6 pt-6 sm:flex-row sm:items-start sm:justify-between">
@@ -2155,7 +2143,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
             </div>
 
             {/* Parties and details */}
-            <div className="mt-6 grid grid-cols-1 gap-5 border-y border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-5 border-y border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#292e2b] px-6 py-5 sm:grid-cols-2">
               <div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Billed to</p>
                 <p className="mt-1.5 text-base font-bold text-slate-900 dark:text-slate-100">
@@ -2186,7 +2174,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
             <div className="overflow-x-auto px-6 py-5">
               <table className="w-full min-w-[600px] text-left text-sm">
                 <thead>
-                  <tr className="border-b-2 border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  <tr className="border-b-2 border-slate-200 dark:border-[#373d39] text-xs font-semibold text-slate-500 dark:text-slate-400">
                     <th className="w-10 py-2.5 pr-2">#</th>
                     <th className="px-2 py-2.5">Item</th>
                     <th className="px-2 py-2.5 text-right">Qty</th>
@@ -2237,7 +2225,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
             </div>
 
             {/* Totals */}
-            <div className="grid grid-cols-1 gap-6 border-t border-slate-200 dark:border-slate-700 px-6 py-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-6 border-t border-slate-200 dark:border-[#373d39] px-6 py-5 sm:grid-cols-2">
               <div className="space-y-4">
                 <div>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Amount in words</p>
@@ -2274,7 +2262,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
                   <span className="text-lg font-bold tabular-nums">{formatCurrency(totals.grandTotal)}</span>
                 </div>
 
-                <div className="mt-3 border-t border-dashed border-slate-200 dark:border-slate-700 pt-1">
+                <div className="mt-3 border-t border-dashed border-slate-200 dark:border-[#373d39] pt-1">
                   {totals.advanceAdjusted > 0 && (
                     <AmountRow
                       label="Advance adjusted"
@@ -2297,7 +2285,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
             </div>
 
             {/* Footer */}
-            <div className="flex items-end justify-between gap-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/70 px-6 py-5">
+            <div className="flex items-end justify-between gap-6 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-[#292e2b] px-6 py-5">
               <p className="max-w-xs text-xs leading-5 text-slate-500 dark:text-slate-400">
                 Thank you for your business. This is a computer generated invoice.
               </p>
@@ -2310,12 +2298,12 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
           </article>
         </div>
 
-        <DialogFooter className="gap-2 border-t border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-3 sm:gap-2">
+        <DialogFooter className="gap-2 border-t border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-3 sm:gap-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
-            className="h-10 gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+            className="h-10 gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
           >
             Close
           </Button>
@@ -2323,7 +2311,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
             type="button"
             variant="outline"
             onClick={() => window.print()}
-            className="h-10 gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+            className="h-10 gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
           >
             <Printer className="h-4 w-4" aria-hidden="true" />
             Print
@@ -2331,7 +2319,7 @@ function BillPreviewDialog({ open, onOpenChange, bill, items, customer, shop, to
           <Button
             type="button"
             onClick={onDownload}
-            className="h-10 gap-2 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+            className="h-10 gap-2 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Download PDF
@@ -2354,8 +2342,8 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[94vh] w-[calc(100vw-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-[20px] p-0">
-        <DialogHeader className="border-b border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-4 text-left">
+      <DialogContent className="bd-dialog flex max-h-[94vh] w-[calc(100vw-1.5rem)] max-w-5xl flex-col gap-0 overflow-hidden rounded-[20px] p-0">
+        <DialogHeader className="border-b border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-4 text-left">
           <div className="flex items-center gap-3 pr-8">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">
               <ImageIcon className="h-5 w-5" aria-hidden="true" />
@@ -2369,7 +2357,7 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 flex-1 overflow-auto bg-[#efedf7] dark:bg-slate-800 p-4">
+        <div className="min-h-0 flex-1 overflow-auto bg-[#efedf7] dark:bg-[#292e2b] p-4">
           {image ? (
             <img
               src={url}
@@ -2377,22 +2365,22 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
               onClick={() => setZoomed((value) => !value)}
               className={
                 zoomed
-                  ? "mx-auto max-w-none cursor-zoom-out rounded-lg bg-white dark:bg-slate-900 shadow"
-                  : "mx-auto max-h-[68vh] w-auto max-w-full cursor-zoom-in rounded-lg bg-white dark:bg-slate-900 object-contain shadow"
+                  ? "mx-auto max-w-none cursor-zoom-out rounded-lg bg-white dark:bg-[#222624] shadow"
+                  : "mx-auto max-h-[68vh] w-auto max-w-full cursor-zoom-in rounded-lg bg-white dark:bg-[#222624] object-contain shadow"
               }
             />
           ) : (
-            <iframe src={url} title="Attached bill document" className="h-[68vh] w-full rounded-lg bg-white dark:bg-slate-900 shadow" />
+            <iframe src={url} title="Attached bill document" className="h-[68vh] w-full rounded-lg bg-white dark:bg-[#222624] shadow" />
           )}
         </div>
 
-        <DialogFooter className="gap-2 border-t border-[#eae7f4] dark:border-slate-700 bg-[#f7f5ff] dark:bg-slate-950 px-5 py-3 sm:gap-2">
+        <DialogFooter className="gap-2 border-t border-[#e2e5e0] dark:border-[#373d39] bg-[#f5f6f3] dark:bg-[#171a19] px-5 py-3 sm:gap-2">
           {image && (
             <Button
               type="button"
               variant="outline"
               onClick={() => setZoomed((value) => !value)}
-              className="h-10 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-violet-50 dark:hover:bg-slate-800"
+              className="h-10 gap-2 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
               {zoomed ? "Fit to screen" : "Actual size"}
@@ -2401,7 +2389,7 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
           <Button
             asChild
             variant="outline"
-            className="h-10 gap-2 rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-violet-50 dark:hover:bg-slate-800 shadow-sm"
+            className="h-10 gap-2 rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] hover:bg-slate-50 dark:hover:bg-slate-800 shadow-none"
           >
             <a href={url} target="_blank" rel="noopener noreferrer">
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -2411,7 +2399,7 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-10 rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800"
+            className="h-10 rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Close
           </Button>
@@ -2426,6 +2414,15 @@ function AttachmentPreviewDialog({ open, onOpenChange, url, billNumber }) {
 ================================================== */
 
 export default function BillDetail() {
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      window.scrollTo(0, 0)
+      let node = document.querySelector('.bd-page')?.parentElement
+      while (node) { if (node.scrollHeight > node.clientHeight) node.scrollTop = 0; node = node.parentElement }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
   const { id } = useParams()
   const navigate = useNavigate()
   const { currentShop } = useShop()
@@ -2982,7 +2979,7 @@ export default function BillDetail() {
 
   if (!currentShop) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-8 text-center">
+      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] p-8 text-center">
         <div className="max-w-sm">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300">
             <Receipt className="h-7 w-7" aria-hidden="true" />
@@ -2998,9 +2995,9 @@ export default function BillDetail() {
 
   if (!bill) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-violet-200 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 p-8 text-center">
+      <div className="flex min-h-[400px] items-center justify-center rounded-3xl border border-dashed border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] p-8 text-center">
         <div className="max-w-sm">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-300">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 dark:bg-[#171a19]/30 text-slate-600 dark:text-slate-300">
             <Receipt className="h-7 w-7" aria-hidden="true" />
           </div>
           <h2 className="mt-4 text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -3016,7 +3013,7 @@ export default function BillDetail() {
                 type="button"
                 variant="outline"
                 onClick={() => loadBill()}
-                className="rounded-xl border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-violet-50 dark:hover:bg-slate-800"
+                className="rounded-xl border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
                 Try again
@@ -3025,7 +3022,7 @@ export default function BillDetail() {
             <Button
               type="button"
               onClick={() => navigate("/bills")}
-              className="rounded-xl border border-violet-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-violet-50 dark:hover:bg-slate-800"
+              className="rounded-xl border border-slate-200 dark:border-[#373d39] bg-white dark:bg-[#222624] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
               Back to bills
@@ -3042,7 +3039,24 @@ export default function BillDetail() {
   /* ------------------------------ Main UI ---------------------------------- */
 
   return (
-    <div className="min-h-full w-full space-y-4 rounded-2xl bg-[#f7f5ff] dark:bg-slate-950 px-3 py-5 sm:px-5 lg:px-6">
+    <div className="bd-page min-h-full w-full min-w-0 space-y-3 rounded-xl bg-[#f5f6f3] dark:bg-[#171a19] px-3 py-5 sm:px-5 lg:px-6">
+      <style>{`
+.bd-page,.bd-dialog{--bd-border:#e2e5e0;--bd-surface:#fff;--bd-muted:#64748b;--bd-ink:#17211c}
+.dark :is(.bd-page,.bd-dialog),.dark.bd-dialog{--bd-border:#373d39;--bd-surface:#222624;--bd-muted:#aeb8b1;--bd-ink:#e5e7eb}
+.bd-overview{border:1px solid var(--bd-border);border-radius:18px;overflow:hidden;background:var(--bd-surface);gap:0}
+.bd-stat{padding:16px 18px;border-inline-end:1px solid var(--bd-border)}.bd-stat:last-child{border-inline-end:0}.bd-value{font-size:clamp(15px,1.6vw,25px);white-space:nowrap;line-height:1.3}.bd-detail{min-height:16px}
+:is(.bd-page,.bd-dialog) button:not(#bill-print-area *),.bd-page a[role=button]{border-radius:999px!important;box-shadow:none!important;transform:none!important}
+:is(.bd-page,.bd-dialog) button svg{flex-shrink:0}
+.bd-dialog input,.bd-dialog [role=combobox]{border-radius:999px!important;min-width:0}
+.bd-primary{background:#607b36!important;color:#fff!important;border-color:#607b36!important}.bd-primary:hover{background:#50692d!important}
+.bd-page [data-slot=card]{border-radius:16px;box-shadow:none}.bd-page table tbody tr:hover td{background:#f5f6f3}.dark .bd-page table tbody tr:hover td{background:#29352c}
+.bd-dialog{background:var(--bd-surface);border:1px solid var(--bd-border)!important;color:var(--bd-ink)}.bd-dialog form>div:last-child{flex-shrink:0}.bd-dialog [data-slot=dialog-footer]{flex-shrink:0}.bd-select{border-color:var(--bd-border)}.dark .bd-select{background:#222624;color:#e5e7eb;border-color:#373d39}
+@media(max-width:1023px){.bd-stat:nth-child(2){border-inline-end:0}.bd-stat:nth-child(-n+2){border-bottom:1px solid var(--bd-border)}}
+@media(max-width:639px){.bd-page{padding:10px!important}.bd-stat{padding:12px 10px}.bd-detail{display:none}.bd-value{font-size:clamp(12px,3.7vw,19px)}.bd-page header h1{font-size:18px}.bd-page header button{min-height:42px}.bd-page footer{display:none}.bd-dialog form>div{padding:14px!important}.bd-dialog [data-slot=dialog-header]{padding:16px!important}.bd-dialog [data-slot=dialog-footer]{padding:12px!important}.bd-page [data-slot=card-content]{padding:12px}.bd-page table{font-size:12px}}
+
+.bd-items{min-width:0}.bd-item-scroll{max-width:100%;scrollbar-width:thin}.bd-item-table{border-collapse:separate;border-spacing:0}.bd-item-table thead th{border-radius:0!important;background:#f4f6f4;color:#52615a;font-size:11px;letter-spacing:.025em;text-transform:uppercase;padding:11px 10px;white-space:nowrap}.bd-item-table tbody td{padding:12px 10px;border-bottom:1px solid var(--bd-border);vertical-align:middle}.bd-item-table tbody tr:last-child td{border-bottom:0}.bd-page .bd-item-table tbody tr:hover td{background:#edf7ef}.bd-product{display:flex;align-items:center;gap:9px;min-width:130px}.bd-product-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;background:#e3f0e5;color:#38734a;font-size:12px;font-weight:700}.bd-qty,.bd-rate{display:inline-flex;justify-content:center;min-width:64px;padding:5px 8px;border-radius:7px;background:#edf5ee;color:#315e40;font-weight:600;white-space:nowrap}.bd-rate{background:#f4f5f3;color:var(--bd-ink)}.bd-item-table tfoot td{padding:12px 10px}.bd-mobile-facts{border-top:1px solid var(--bd-border)}.bd-mobile-facts dd{overflow-wrap:anywhere}.bd-mobile-item{margin:8px;border:1px solid var(--bd-border)!important;border-radius:12px;background:var(--bd-surface)}.bd-page .bd-primary{min-height:42px}.dark .bd-item-table thead th{background:#292e2b;color:#c4cdc7}.dark .bd-page .bd-item-table tbody tr:hover td{background:#293b30}.dark .bd-product-icon,.dark .bd-qty{background:#294334;color:#a7dbb8}.dark .bd-rate{background:#292e2b;color:#e5e7eb}.bd-page header button{font-weight:500}.bd-dialog [role=combobox]{min-height:44px}.bd-dialog [data-slot=dialog-title]{color:var(--bd-ink)}
+@media(max-width:639px){.bd-mobile-item{margin:7px}.bd-mobile-facts{font-size:12px}.bd-mobile-facts dd{font-size:12px}.bd-items h2{font-size:15px}.bd-page header{gap:10px}.bd-page header button{font-size:12px}.bd-page header button svg{width:16px;height:16px}}
+`}</style>
       <PageHeader
         bill={bill}
         customer={customer}
@@ -3065,7 +3079,7 @@ export default function BillDetail() {
 
       <section
         aria-label="Bill overview"
-        className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4"
+        className="bd-overview grid grid-cols-2 lg:grid-cols-4"
       >
         <SummaryCard
           label="Bill total"
@@ -3101,7 +3115,7 @@ export default function BillDetail() {
           tone="purple"
         >
           <div
-            className="mt-4 h-2 overflow-hidden rounded-full bg-violet-100 dark:bg-violet-950/50"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-[#171a19]/50"
             role="progressbar"
             aria-label="Payment progress"
             aria-valuemin={0}
@@ -3109,7 +3123,7 @@ export default function BillDetail() {
             aria-valuenow={Math.round(totals.paidPercent)}
           >
             <div
-              className="h-full rounded-full bg-violet-500 transition-all duration-500"
+              className="h-full rounded-full bg-[#607b36] transition-all duration-500"
               style={{ width: `${totals.paidPercent}%` }}
             />
           </div>
@@ -3118,11 +3132,11 @@ export default function BillDetail() {
 
       {/* MAIN CONTENT */}
 
-      <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.65fr_1fr]">
+      <section className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
           <ItemsCard bill={bill} items={items} onExportCSV={handleExportCSV} onExportPDF={handleDownloadPDF} />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 2xl:grid-cols-2">
             <AmountBreakdownCard bill={bill} totals={totals} />
             <PaymentSummaryCard
               totals={totals}
@@ -3165,7 +3179,7 @@ export default function BillDetail() {
 
       {/* FOOTER */}
 
-      <footer className="flex flex-col justify-between gap-2 rounded-xl border border-white/80 dark:border-slate-700 bg-white/65 dark:bg-slate-900/65 px-4 py-3 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center">
+      <footer className="flex flex-col justify-between gap-2 rounded-xl border border-[#e2e5e0] dark:border-[#373d39] bg-white/65 dark:bg-[#222624]/65 px-4 py-3 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
           <Receipt className="h-4 w-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
           <span>
